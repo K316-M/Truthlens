@@ -1,0 +1,402 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Desktop</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#0a0d13}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}button:focus-visible,a:focus-visible{outline:2px solid #5b9dff;outline-offset:2px}
+/* screen with a 10px strip on each side */
+#screen{position:fixed;inset:0;border-left:10px solid #2a303c;border-right:10px solid #2a303c;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#7fb0e6 0,#3f6fb8 35%,#1b2f5c 70%,#0f1a33 100%)}
+/* ---------- browser window ---------- */
+.win{position:absolute;border-radius:9px;overflow:hidden;box-shadow:0 12px 40px #0008,0 0 0 1px #0006;display:flex;flex-direction:column}
+#browser{left:12px;right:12px;top:10px;bottom:58px;background:#fff}
+.tabsbar{flex:none;height:38px;background:#35231c;display:flex;align-items:flex-end;padding:0 0 0 8px;gap:2px;color:#f2e6df;user-select:none}
+.btab{height:31px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px 8px 0 0;font-size:12.5px;min-width:180px;max-width:220px;color:#e6d6cc}
+.btab.on{background:#4a3128;color:#fff}.btab:not(.on):hover{background:#ffffff14}.btab .fi{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px}.btab .x{margin-left:auto;opacity:.6}
+.tabsbar .plus{padding:0 12px 8px;font-size:18px;opacity:.8}.tabsbar .wc{margin-left:auto;align-self:stretch;display:flex}.tabsbar .wc span{width:46px;display:grid;place-items:center;font-size:13px}
+.addr{flex:none;height:42px;background:#4a3128;display:flex;align-items:center;gap:6px;padding:0 10px;color:#eadbd2}
+.addr .nb{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px}.addr .nb:hover{background:#ffffff1a}
+.url{flex:1;height:30px;border-radius:15px;background:#2a1b16;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;color:#fff}.url small{color:#bba79c}
+.addr .ext{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#9cc3ff;font-weight:700}.addr .ext:hover{background:#ffffff1a}
+#page{flex:1;min-height:0;overflow-y:auto;position:relative}
+.etoast{position:absolute;right:14px;top:86px;z-index:32;background:#14243bf2;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;max-width:360px;box-shadow:0 6px 20px #0005}
+/* ---------- shared post bits ---------- */
+article.post{position:relative}
+.fill{position:absolute;left:0;top:0;height:3px;width:0;background:#2659c9;z-index:3;border-radius:8px 0 0 0}
+.tg{position:absolute;left:10px;top:10px;font-size:11px;background:#000b;color:#fff;padding:2px 8px;border-radius:8px;z-index:2}
+.timer{display:block;font-size:11px;color:#2659c9}
+body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{display:none!important}
+.tlres{margin:0 12px 10px;border:1px solid #d5deeb;border-left:4px solid #9fb0c8;background:#f4f7fc;color:#14213a;border-radius:8px;padding:8px 10px;font-size:13px;display:flex;align-items:center;gap:8px}
+.tlres.good{border-left-color:#137a50}.tlres.warn{border-left-color:#c27100}.tlres.bad{border-left-color:#b3261e}.tlres b{flex:1}.tlres button{color:#2659c9;font-weight:600;white-space:nowrap}
+/* ◈ Check: the extension's own button, on every post while TruthLens may read this site */
+.tlchk{position:absolute;top:14px;right:84px;z-index:4;background:#e8effc;color:#2659c9;border:1px solid #c5d5f3;border-radius:14px;padding:3px 10px;font-size:12.5px;font-weight:700;display:none}
+.tlchk:hover{background:#2659c9;color:#fff}#page.allowed.btn .news .tlchk{display:block}
+/* TruthLens may not read this site → nothing of TruthLens shows on it */
+#page:not(.allowed) .tg,#page:not(.allowed) .tlres,#page:not(.allowed) .timer,#page:not(.allowed) .fill{display:none!important}
+.sp{width:13px;height:13px;border:2px solid #b8c8e4;border-top-color:#2659c9;border-radius:50%;animation:r .8s linear infinite;flex:none}@keyframes r{to{transform:rotate(360deg)}}
+/* ---------- FB-style desktop ---------- */
+.fb{background:#f0f2f5;min-height:100%;color:#050505}
+.fbtop{position:sticky;top:0;z-index:10;height:56px;background:#fff;box-shadow:0 1px 2px #0002;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px}
+.fbtop .l{display:flex;align-items:center;gap:8px}.fblogo{width:40px;height:40px;border-radius:50%;background:#1877f2;display:grid;place-items:center;font-size:19px}
+.fbsearch{background:#f0f2f5;border-radius:20px;height:40px;display:flex;align-items:center;gap:8px;padding:0 14px;color:#65676b;width:240px}
+.fbnav{display:flex}.fbnav span,.fbnav button{width:110px;height:56px;display:grid;place-items:center;font-size:22px;color:#65676b;border-bottom:3px solid transparent;border-radius:0}.fbnav .on{color:#1877f2;border-bottom-color:#1877f2}.fbnav button:not(.on):hover{background:#f0f2f5}[data-view]{cursor:pointer}
+.fbtop .r{display:flex;justify-content:flex-end;gap:8px}.fbtop .r span{width:40px;height:40px;border-radius:50%;background:#e4e6eb;display:grid;place-items:center;font-size:17px;position:relative}
+.fbtop .r .bdg{position:absolute;top:-4px;right:-4px;background:#e41e3f;color:#fff;font-size:11px;border-radius:9px;min-width:18px;height:18px;display:grid;place-items:center}
+.fbcols{display:grid;grid-template-columns:minmax(220px,1fr) minmax(500px,680px) minmax(220px,1fr);gap:28px;padding:0 16px}
+.fbl,.fbr{position:sticky;top:56px;align-self:start;max-height:calc(100vh - 160px);overflow:hidden;padding-top:16px}
+.fbl div{display:flex;align-items:center;gap:12px;padding:8px;border-radius:8px;font-size:15px;font-weight:500}.fbl div:hover{background:#e4e6eb}.fbl i{font-style:normal;width:36px;height:36px;display:grid;place-items:center;font-size:24px}
+.fbl .me i{border-radius:50%;background:#ccd;font-size:18px}
+.fbc{padding:16px 0 40px}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 2px #0002;margin-bottom:16px}
+.composer{display:flex;gap:10px;align-items:center;padding:12px 16px}.composer .av{width:40px;height:40px}.composer span.in{flex:1;background:#f0f2f5;border-radius:20px;padding:10px 14px;color:#65676b}.composer .ic{font-size:22px}
+.stories{display:flex;gap:8px;margin-bottom:16px;overflow:hidden}.story{width:122px;height:210px;flex:none;border-radius:10px;position:relative;overflow:hidden;color:#fff;font-weight:600;font-size:13px;box-shadow:0 1px 2px #0003;text-align:left}
+.story .big{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;opacity:.55}.story:hover{filter:brightness(1.08)}
+.story .nm{position:absolute;left:10px;bottom:10px;right:10px;text-shadow:0 1px 3px #000}.story .ring{position:absolute;left:10px;top:10px;width:36px;height:36px;border-radius:50%;border:3px solid #1877f2;background:#fff3;display:grid;place-items:center}
+.story.new{background:#fff;color:#050505;display:flex;flex-direction:column}.story.new .top{flex:1;background:linear-gradient(#c9ccd1,#9aa0a8);display:grid;place-items:center;font-size:56px}.story.new .plus{width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;display:grid;place-items:center;font-size:24px;border:4px solid #fff;margin:-20px auto 0}.story.new .lb{text-align:center;padding:6px 0 10px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7b8cff,#e86ab5);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.fbp .hd{display:flex;gap:10px;align-items:center;padding:12px 16px 8px}.fbp .nm{flex:1;line-height:1.3}.fbp .nm b{font-size:15px}.fbp .nm .fl{color:#1877f2;font-weight:600}.fbp .nm small{display:block;color:#65676b;font-size:13px}
+.fbp .hd .ac{color:#65676b;font-size:20px;display:flex;gap:16px}.fbp .txt{padding:0 16px 12px;font-size:15px}
+.fbp .media{height:360px;display:grid;place-items:center;font-size:110px;position:relative}
+.fbp .cnt{display:flex;justify-content:space-between;color:#65676b;font-size:14px;padding:10px 16px;border-bottom:1px solid #e4e6eb;margin:0 0}
+.fbp .acts{display:flex;padding:4px 12px}.fbp .acts button{flex:1;padding:8px;border-radius:6px;color:#65676b;font-weight:600;font-size:14.5px}.fbp .acts button:hover{background:#f0f2f5}
+.fbr h4{margin:0 0 10px;color:#65676b;font-size:16px;font-weight:600}.adrow{display:flex;gap:12px;align-items:center;margin-bottom:14px;border-radius:8px}.adrow .img{width:120px;height:120px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:44px}
+.adrow b{display:block;font-size:14.5px}.adrow small{color:#65676b}.fbr hr{border:0;border-top:1px solid #ced0d4;margin:16px 0}
+.contact{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:8px;font-weight:500}.contact .av{width:36px;height:36px;font-size:13px;position:relative}.contact .av::after{content:'';position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#31a24c;border:2px solid #f0f2f5}
+.reelsrow{padding:12px 16px 16px}.reelsrow h4{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}.rthumbs{display:flex;gap:8px;overflow:hidden}
+.rthumbs button{width:150px;height:250px;flex:none;border-radius:10px;position:relative;overflow:hidden;color:#fff;text-align:left}.rthumbs .ri{position:absolute;inset:0;display:grid;place-items:center;font-size:56px}
+.rthumbs small{position:absolute;left:8px;right:8px;top:10px;background:#ffeb3b;color:#111;font-weight:800;font-size:12px;padding:3px 6px;border-radius:4px;transform:rotate(-2deg)}.rthumbs b{position:absolute;left:8px;bottom:8px;font-size:12.5px;text-shadow:0 1px 3px #000}
+/* ---------- reels view (short videos) ---------- */
+#page.snap{scroll-snap-type:y mandatory}
+.rv{display:flex;flex-direction:column;align-items:center;padding:20px 0 40px;gap:24px}.rv.dark{background:#18191a;min-height:calc(100% - 56px)}
+.reel{display:flex;align-items:flex-end;gap:14px;scroll-snap-align:center}
+.rbox{position:relative;height:max(380px,calc(100vh - 230px));aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#000}
+.rbox .rhd{position:absolute;left:14px;right:14px;bottom:16px;z-index:3;color:#fff;font-size:14px;text-shadow:0 1px 4px #000b;pointer-events:none}.rbox .who{display:flex;align-items:center;gap:8px}.rbox .who .av{width:32px;height:32px;font-size:13px}.rbox .who i{font-style:normal;border:1px solid #fffc;border-radius:8px;padding:1px 10px;font-size:12.5px}
+.rbox .rcap{margin-top:6px}.rbox .aud{font-size:12px;opacity:.9;margin-top:4px}.rbox .timer{color:#fff}
+.rbox .tlres{position:absolute;left:10px;right:10px;top:36px;margin:0;z-index:5}.rbox .tlchk{top:48px;right:10px;background:#14243bd9;color:#fff;border-color:#ffffff55}.rbox .fill{border-radius:10px 0 0 0}
+.racts{display:flex;flex-direction:column;gap:16px;padding-bottom:10px}.racts button,.racts span{display:flex;flex-direction:column;align-items:center;font-size:24px;color:#050505}.racts small{font-size:12px}.rv.dark .racts button,.rv.dark .racts span{color:#e4e6eb}
+.ig.reels{grid-template-columns:240px 1fr}
+#browser>.stv{top:80px;--svh:94%;--svr:10px;background:#1a1a1af2}
+.svchip .sp{border-color:#ffffff55;border-top-color:#fff}
+/* ---------- IG-style desktop ---------- */
+.ig{background:#fff;min-height:100%;color:#000;display:grid;grid-template-columns:240px 1fr 340px}
+.igl{position:sticky;top:0;align-self:start;height:calc(100vh - 148px);border-right:1px solid #dbdbdb;padding:26px 12px 16px;display:flex;flex-direction:column}
+.igl .mark{font-size:28px;padding:0 12px 22px}.igl div.it{display:flex;align-items:center;gap:16px;padding:12px;border-radius:8px;font-size:15px}.igl div.it:hover{background:#f2f2f2}.igl div.it.on{font-weight:700}.igl i{font-style:normal;font-size:22px;width:26px;text-align:center}
+.igl .more{margin-top:auto}
+.igc{display:flex;flex-direction:column;align-items:center;padding:22px 0 60px}
+.igst{display:flex;gap:16px;margin-bottom:22px;width:470px;overflow:hidden}.igst button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;width:70px;flex:none}.igst small{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.igst .ring{width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f9a03f,#d6246e,#7b2ff7)}.igst .ring span{width:100%;height:100%;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font-size:24px;background:#eee}
+.igp{width:470px;border-bottom:1px solid #dbdbdb;padding-bottom:16px;margin-bottom:16px}
+.igp .hd{display:flex;align-items:center;gap:10px;padding:0 0 10px}.igp .av{width:34px;height:34px;font-size:13px;outline:2px solid #d6246e;outline-offset:2px}.igp .nm{flex:1;font-size:14px;line-height:1.25}.igp .nm small{color:#737373}
+.igp .media{height:470px;border-radius:4px;display:grid;place-items:center;font-size:120px;position:relative;border:1px solid #dbdbdb;overflow:hidden}
+.igp .acts{display:flex;gap:14px;padding:10px 0 6px;font-size:22px}.igp .acts .sv{margin-left:auto}.igp .lk{font-weight:600;font-size:14px}.igp .cap{font-size:14px}.igp .cm{color:#737373;font-size:14px;margin-top:4px}.igp .addc{color:#737373;font-size:14px;margin-top:6px}
+.igp .tlres{margin:10px 0 0}.igp .tlchk{right:30px;top:4px}
+.igr{padding:34px 20px 0 10px;position:sticky;top:0;align-self:start}.igr .me,.igr .sg{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px}.igr .me .av{width:44px;height:44px}.igr .sg .av{width:44px;height:44px;font-size:14px}
+.igr .x{flex:1;line-height:1.25}.igr small{color:#737373}.igr .f{color:#0095f6;font-weight:600;font-size:12.5px}.igr h4{display:flex;justify-content:space-between;color:#737373;font-size:14px;margin:18px 0 12px}.igr h4 b{color:#000;font-size:12px}.igr .foot{color:#c7c7c7;font-size:12px;margin-top:20px}
+@media (max-width:1250px){.fbcols{grid-template-columns:minmax(180px,1fr) minmax(480px,640px) 0}.fbr{display:none}.ig{grid-template-columns:80px 1fr 300px}.igl .lb{display:none}}
+@media (max-width:1000px){.fbcols{grid-template-columns:1fr}.fbl{display:none}.ig{grid-template-columns:80px 1fr}.igr{display:none}}
+/* ---------- taskbar + tray + toasts ---------- */
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;background:#1c2330e6;backdrop-filter:blur(20px);border-top:1px solid #ffffff1a;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#fff;padding:0 10px;z-index:40}
+.tb-l{font-size:12px;display:flex;align-items:center;gap:8px;opacity:.9}.tb-c{display:flex;align-items:center;gap:4px}
+.tbi{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:20px;position:relative}.tbi:hover{background:#ffffff1a}
+.tbi.run::after{content:'';position:absolute;bottom:2px;left:50%;width:6px;height:3px;margin-left:-3px;border-radius:2px;background:#9aa7ba}.tbi.act::after{width:16px;margin-left:-8px;background:#7fb2ff}
+.launch{background:linear-gradient(135deg,#69a7ff,#2659c9);width:22px;height:22px;border-radius:6px;display:block}
+.tbsearch{height:34px;border-radius:17px;background:#ffffff1f;display:flex;align-items:center;gap:8px;padding:0 16px;width:200px;color:#d7dde8;font-size:13px;margin:0 6px}
+.tb-r{display:flex;justify-content:flex-end;align-items:center;gap:2px;font-size:12px}
+.tb-r .chev{width:30px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:13px;position:relative}.tb-r .chev:hover,.tb-r .chev.open{background:#ffffff1a}
+.tb-r .dot{position:absolute;top:8px;right:5px;width:8px;height:8px;border-radius:50%;background:#ff6b5b;border:1.5px solid #1c2330}
+.tb-r .sys{display:flex;gap:10px;padding:0 10px;height:40px;align-items:center;border-radius:6px}.tb-r .clk{text-align:right;line-height:1.3;padding:0 8px}
+.flyout{position:absolute;z-index:45;background:#222a37f5;backdrop-filter:blur(24px);color:#fff;border:1px solid #ffffff22;border-radius:10px;box-shadow:0 10px 30px #0008}
+#tray{bottom:56px;padding:10px;display:grid;grid-template-columns:repeat(5,40px);gap:4px}
+#tray button{width:40px;height:40px;border-radius:6px;display:grid;place-items:center;font-size:18px;position:relative}#tray button:hover{background:#ffffff1f}
+#tray .tl{color:#7fb2ff;font-weight:800;font-size:19px}#tray .tl .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff6b5b}
+#tlmenu{bottom:56px;width:330px;padding:14px 16px}
+#tlmenu .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}#tlmenu .hd .lg{width:34px;height:34px;border-radius:9px;background:#14243b;color:#7fb2ff;display:grid;place-items:center;font-weight:800;font-size:18px}
+#tlmenu .hd b{display:block;font-size:15px}#tlmenu .hd small{color:#aeb9cc}
+#tlmenu .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff1a;font-size:13px}
+#tlmenu .last{display:block;width:100%;text-align:left;background:#ffffff12;border-radius:8px;padding:8px 10px;margin:6px 0 10px;font-size:12.5px}#tlmenu .last small{display:block;color:#aeb9cc}
+#tlmenu .open{width:100%;background:#4c8dff;color:#fff;border-radius:6px;padding:8px;font-weight:600;margin-bottom:6px}
+#tlmenu .note{color:#aeb9cc;font-size:11.5px;margin:8px 0 0}#tlmenu a{color:#9cc3ff}
+#tlmenu form{display:flex;gap:6px;align-items:center;margin-top:8px}#tlmenu input{width:8em;font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid #ffffff33;background:#0003;color:#fff}#tlmenu form button{background:#ffffff1f;border-radius:6px;padding:4px 10px;font-size:12px}
+.sw{appearance:none;-webkit-appearance:none;width:40px;height:22px;border-radius:11px;background:#5b6577;position:relative;cursor:pointer;flex:none;margin:0}.sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.sw:checked{background:#4c8dff}.sw:checked::after{left:21px}
+#toasts{position:absolute;right:14px;bottom:60px;z-index:50;display:flex;flex-direction:column-reverse;gap:10px;width:364px}
+.toast{background:#262d39f7;backdrop-filter:blur(24px);color:#fff;border:1px solid #ffffff22;border-radius:9px;box-shadow:0 10px 30px #0008;padding:12px 14px;animation:in .25s ease-out;cursor:pointer}
+@keyframes in{from{transform:translateX(30px);opacity:0}}
+.toast .th{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d2e0}.toast .th .lg{width:18px;height:18px;border-radius:5px;background:#14243b;color:#7fb2ff;display:grid;place-items:center;font-size:11px;font-weight:800}.toast .th .x{margin-left:auto;font-size:14px;padding:0 4px}
+.toast .tt{font-weight:600;font-size:14px;margin:8px 0 2px}.toast .tb{font-size:13px;color:#d7dde8}
+.toast .tbtns{display:flex;gap:8px;margin-top:10px}.toast .tbtns button{flex:1;background:#ffffff1f;border-radius:5px;padding:6px;font-size:13px}.toast .tbtns button.pri{background:#4c8dff}
+/* ---------- TruthLens window ---------- */
+#tlwin{width:min(880px,calc(100vw - 80px));height:min(620px,calc(100vh - 110px));right:40px;bottom:72px;background:#f3f5f9;z-index:35}
+.tlbar{flex:none;height:36px;background:#14243b;color:#fff;display:flex;align-items:center;padding-left:12px;gap:8px;font-size:13px;cursor:move;user-select:none}.tlbar b{color:#7fb2ff}
+.tlbar small{color:#a9bddb;font-size:10.5px;border:1px solid #a9bddb66;border-radius:5px;padding:0 5px}.tlbar .wc{margin-left:auto;display:flex;height:100%}.tlbar .wc button{width:46px;display:grid;place-items:center}.tlbar .wc button:hover{background:#ffffff1f}.tlbar .wc .cl:hover{background:#c42b1c}
+#tlframe{flex:1;border:0;width:100%;background:#f3f5f9}
+</style></head><body>
+<div id="screen">
+ <div class="win" id="browser">
+  <div class="tabsbar"><button class="btab on" data-app="Facebook"><span class="fi" style="background:#1877f2">👥</span><span>Facebook-style</span><span class="x">✕</span></button><button class="btab" data-app="Instagram"><span class="fi" style="background:linear-gradient(45deg,#f9a03f,#d6246e,#7b2ff7)">📷</span><span>Instagram-style</span><span class="x">✕</span></button><span class="plus">＋</span><span class="wc"><span>—</span><span>▢</span><span>✕</span></span></div>
+  <div class="addr"><span class="nb">←</span><span class="nb">→</span><span class="nb">⟳</span><div class="url"><small>⊙</small><span id="url">facebook-style.example</span></div><span class="nb">☆</span><button class="ext" id="extbtn" title="TruthLens browser connector: passes the text of posts you stop on to the TruthLens tray app">◈</button><span class="nb">⋮</span></div>
+  <div id="page"></div>
+  <div class="etoast" id="etoast" hidden role="status"></div>
+ </div>
+ <div class="win" id="tlwin" hidden><div class="tlbar" id="tlbar"><b>◈</b>TruthLens<span class="wc"><button id="tlmin" aria-label="Minimise">—</button><button aria-label="Maximise" tabindex="-1">▢</button><button class="cl" id="tlclose" aria-label="Close">✕</button></span></div><iframe id="tlframe" title="TruthLens"></iframe></div>
+ <div id="toasts" aria-live="polite"></div>
+ <div class="flyout" id="tray" hidden role="menu" aria-label="Hidden icons">
+  <button title="Cloud storage (decorative)">☁</button><button title="Security (decorative)">🛡</button><button title="Audio (decorative)">🎧</button><button title="Bluetooth (decorative)">ᛒ</button>
+  <button class="tl" id="traytl" title="TruthLens — reading allowed social sites">◈<span class="dot" hidden></span></button></div>
+ <div class="flyout" id="tlmenu" hidden role="dialog" aria-label="TruthLens">
+  <div class="hd"><span class="lg">◈</span><div><b>TruthLens</b><small id="tlstate">Connecting…</small></div></div>
+  <button class="last" id="tllast" hidden></button>
+  <button class="open" id="tlopen">Open TruthLens</button>
+  <div class="row"><span>Notifications</span><input type="checkbox" class="sw" id="tlnotif" role="switch" aria-label="Notifications"></div>
+  <div class="row"><span>Show scenario hints</span><input type="checkbox" class="sw" id="tlhints" role="switch" aria-label="Show scenario hints"></div>
+  <div class="row"><span>Websites &amp; settings</span><button id="tlperm" style="color:#9cc3ff">Manage ›</button></div>
+  <p class="note">Settings here are for this computer only; your phone has its own. Room <b id="tlroom"></b> · <span id="tlconn"></span></p>
+  <p class="note">Same room on a phone: <a id="lksoc" target="_blank" rel="noopener">social app</a> · <a id="lkapp" target="_blank" rel="noopener">TruthLens app</a></p>
+  <form id="roomf"><span class="note" style="margin:0">Room</span><input id="roomin" maxlength="32" aria-label="Room code"><button>Join</button></form>
+ </div>
+ <div class="taskbar">
+  <div class="tb-l"><span>☀ 32°</span></div>
+  <div class="tb-c"><span class="tbi"><span class="launch"></span></span><span class="tbsearch">🔍 Search</span><span class="tbi">📁</span><span class="tbi run act" title="Browser">🌐</span><span class="tbi">💬</span><button class="tbi" id="tbtl" hidden title="TruthLens" style="color:#7fb2ff;font-weight:800">◈</button></div>
+  <div class="tb-r"><button class="chev" id="chev" aria-label="Show hidden icons" aria-expanded="false">⌃<span class="dot" id="chevdot" hidden></span></button><span class="sys">EN 📶 🔊 🔋</span><span class="clk" id="clk"></span></div>
+ </div>
+</div>
+<script>setTimeout(function(){if(window.__tlReady)return;var d=document.createElement("div");d.setAttribute("role","alert");d.style.cssText="position:fixed;left:24px;right:24px;bottom:70px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 system-ui,sans-serif";d.textContent="The page script did not load. Running locally? Stop node server.js (Ctrl+C), start it again, then reload this page.";document.body.appendChild(d)},4000)</script>
+<script type="module">
+import { progress, verdict } from './lib/logic.js';
+import { room, now, post, connect, pageUrl, param } from './lib/client.js';
+import { posts, reels, stories, signalsOf } from './lib/posts.js';
+import { injectMediaCSS, mediaInner, linkMeta, vidHTML, vidTick, storyViewer, STORY_READ_S, REEL_WATCH, chime, swipeable } from './lib/media.js';
+
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+injectMediaCSS();
+let D = null, cur = param('app') === 'Instagram' ? 'Instagram' : 'Facebook', view = param('view') === 'reels' ? 'reels' : 'feed';
+let unread = 0, act = null, hover = null, viewer = null;
+// Everything that can be checked: feed posts, reels and stories. a = its element while it is on screen.
+const states = new Map(), inflight = new Set();
+for (const p of posts) states.set(p.id, { p, kind: 'post', a: null, dwell: 0, sig: '' });
+for (const p of reels) states.set(p.id, { p, kind: 'reel', a: null, dwell: 0, sig: '', t: 0, paused: false });
+for (const p of stories) states.set(p.id, { p, kind: 'story', a: null, dwell: 0, sig: '' });
+const log = t => console.debug('[TruthLens desktop] ' + t);
+const recOf = p => D && Object.values(D.recs).find(r => r.ref === 'd:' + p.id);
+const allowed = () => !!(D && D.cfg.apps[cur]), btnOn = () => !!(D && D.cfg.btn);
+const hints = () => document.body.classList.contains('hints');
+let etT;
+const enote = t => { $('etoast').textContent = '◈ ' + t; $('etoast').hidden = false; clearTimeout(etT); etT = setTimeout(() => $('etoast').hidden = true, 4500); };
+
+/* ---------------- server link ---------------- */
+connect('social', {
+  onState(j) { D = j; sync(); },
+  onEvent(e) { if (e.type === 'notify') toast(e); else if (e.type === 'log') log(e.text); },
+  onStatus(err, j) { $('tlconn').textContent = err ? 'offline — retrying' : j.store === 'memory' ? 'memory store' : 'synced'; },
+}, 'desktop');
+$('tlroom').textContent = room;
+$('lksoc').href = pageUrl('social'); $('lkapp').href = pageUrl('app'); $('roomin').value = room;
+$('roomf').onsubmit = e => { e.preventDefault(); const r = $('roomin').value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'main'; location.href = pageUrl('desktop', { room: r }); };
+
+/* ---------------- notifications (Windows-style toasts) ---------------- */
+function toast(n) {
+  unread++; badge();
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'alert');
+  t.innerHTML = '<div class="th"><span class="lg">◈</span>TruthLens<button class="x" aria-label="Dismiss">✕</button></div><div class="tt"></div><div class="tb"></div><div class="tbtns"><button class="pri" data-v>View details</button><button data-x>Dismiss</button></div>';
+  t.querySelector('.tt').textContent = n.title; t.querySelector('.tb').textContent = n.body;
+  const kill = () => t.remove();
+  t.onclick = e => { if (e.target.closest('[data-x],.x')) return kill(); kill(); openTL(n.rec); };
+  swipeable(t, kill);
+  $('toasts').append(t); setTimeout(kill, 9000); chime();
+  while ($('toasts').children.length > 3) $('toasts').firstChild.remove();
+  lastRec = n.rec; menu();
+}
+let lastRec = null;
+function badge() { $('chevdot').hidden = !unread; $('traytl').querySelector('.dot').hidden = !unread; }
+
+/* ---------------- tray + TruthLens flyout ---------------- */
+const closeFly = () => { $('tray').hidden = true; $('tlmenu').hidden = true; $('chev').classList.remove('open'); $('chev').setAttribute('aria-expanded', 'false'); };
+function place(el) { const r = $('chev').getBoundingClientRect(), s = $('screen').getBoundingClientRect(); el.style.right = Math.max(8, s.right - r.right - 10) + 'px'; }
+$('chev').onclick = e => { e.stopPropagation(); const open = $('tray').hidden && $('tlmenu').hidden; closeFly(); if (open) { $('tray').hidden = false; place($('tray')); $('chev').classList.add('open'); $('chev').setAttribute('aria-expanded', 'true'); } };
+$('traytl').onclick = e => { e.stopPropagation(); $('tray').hidden = true; $('tlmenu').hidden = false; place($('tlmenu')); menu(); };
+$('traytl').oncontextmenu = e => { e.preventDefault(); $('traytl').click(); };
+document.addEventListener('click', e => { if (!e.target.closest('.flyout,#chev')) closeFly(); });
+function menu() {
+  if (!D) return;
+  const on = Object.keys(D.cfg.apps).filter(a => D.cfg.apps[a]);
+  $('tlstate').textContent = on.length ? '● Active · reading ' + on.map(a => a + '-style').join(', ') : '○ Paused · no websites allowed';
+  $('tlnotif').checked = !D.cfg.muted;
+  const r = lastRec && D.recs[lastRec] || Object.values(D.recs).filter(x => x.device === 'desktop').sort((a, b) => b.at - a.at)[0];
+  $('tllast').hidden = !r;
+  if (r) { const pr = progress(r, now()), v = pr.state === 'done' ? verdict(r.claim, D.cfg, D.late, r.sel) : null; $('tllast').innerHTML = '<b>' + esc(v ? v.status : 'Checking…') + '</b><small>' + esc(r.text.slice(0, 70)) + '…</small>'; $('tllast').dataset.id = r.id; }
+}
+$('tllast').onclick = () => { closeFly(); openTL($('tllast').dataset.id); };
+$('tlopen').onclick = () => { closeFly(); openTL(); };
+$('tlperm').onclick = () => { closeFly(); openTL(null, 'settings'); };
+$('tlnotif').onchange = async e => { try { await post('settings', { cfg: { muted: !e.target.checked } }); } catch (err) { enote(err.message); } };
+const hintsOn = () => { try { return localStorage.getItem('tl_hints') === '1'; } catch { return false; } }; // off unless turned on
+const applyHints = v => { document.body.classList.toggle('hints', v); $('tlhints').checked = v; };
+applyHints(hintsOn());
+$('tlhints').onchange = e => { applyHints(e.target.checked); try { localStorage.setItem('tl_hints', e.target.checked ? '1' : '0'); } catch {} };
+
+/* ---------------- TruthLens window (hosts app.html) ---------------- */
+let loaded = false;
+$('tlframe').onload = () => { loaded = true; };
+function openTL(rec, tab) {
+  unread = 0; badge();
+  if (viewer) viewer.close();
+  $('tlwin').hidden = false; $('tbtl').hidden = false; $('tbtl').className = 'tbi run act';
+  const f = $('tlframe');
+  if (!f.src) { const x = {}; x.shell = 'desktop'; if (rec) x.open = rec; if (tab) x.tab = tab; f.src = pageUrl('app', x); return; }
+  const send = () => { if (rec) f.contentWindow.postMessage({ type: 'tl-open', rec }, location.origin); if (tab) f.contentWindow.postMessage({ type: 'tl-tab', tab }, location.origin); };
+  if (loaded) send(); else f.addEventListener('load', send, { once: true });
+}
+$('tlclose').onclick = () => { $('tlwin').hidden = true; $('tbtl').hidden = true; };
+$('tlmin').onclick = () => { $('tlwin').hidden = true; $('tbtl').className = 'tbi run'; };
+$('tbtl').onclick = () => { if ($('tlwin').hidden) openTL(); else $('tlmin').onclick(); };
+$('extbtn').onclick = () => openTL();
+// drag the window by its title bar
+$('tlbar').onpointerdown = e => {
+  if (e.target.closest('button')) return;
+  const w = $('tlwin'), r = w.getBoundingClientRect(), s = $('screen').getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+  $('tlframe').style.pointerEvents = 'none'; $('tlbar').setPointerCapture(e.pointerId);
+  $('tlbar').onpointermove = m => { w.style.right = 'auto'; w.style.bottom = 'auto'; w.style.left = Math.max(0, Math.min(s.width - 120, m.clientX - s.left - dx)) + 'px'; w.style.top = Math.max(0, Math.min(s.height - 90, m.clientY - s.top - dy)) + 'px'; };
+  $('tlbar').onpointerup = () => { $('tlbar').onpointermove = null; $('tlframe').style.pointerEvents = ''; };
+};
+
+/* ---------------- look-alike social sites ---------------- */
+const FBL = [['🧑', '你'], ['👫', '好友'], ['🕘', '回忆'], ['🔖', '已收藏'], ['👥', '小组'], ['▶', 'Reels', 'reels'], ['🏪', '市场'], ['📰', '动态', 'feed'], ['📅', '活动']];
+const ADS = [['✈', 'linear-gradient(135deg,#4facfe,#00f2fe)', 'Jalan-Jalan Travel — up to 50% off', 'jalanjalan.example'], ['🛍', 'linear-gradient(135deg,#f6d365,#fda085)', 'KedaiKu 12.12 sale', 'kedaiku.example']];
+const PEOPLE = ['Aina R.', 'Wei Jie', 'Priya K.', 'Daniel T.', 'Mei Ling'];
+const tag = p => '<span class="tg" title="Scenario hint">🛈 ' + esc(p.kind) + '</span>';
+const fbPost = p => { const m = mediaInner(p); return `<article class="post card fbp${p.claim ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
+ <div class="hd"><div class="av">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.name)}</b>${p.ad ? '' : ' · <span class="fl">关注</span>'}<small>${p.ad ? '赞助内容 · 🌐' : (p.ai ? 'AI 内容 · ' : '') + esc(p.time) + ' · 🌐'}</small><small class="timer"></small></div><div class="ac"><span>⋯</span><span>✕</span></div></div>
+ <div class="tlres" hidden></div><div class="txt">${esc(p.text)}</div><div class="media${m.cls}" style="background:${p.bg}">${tag(p)}${m.html}</div>${linkMeta(p)}
+ <div class="cnt"><span>👍❤️ ${esc(p.lk)}</span><span>${esc(p.cm)} 条评论 · ${esc(p.sh)} 次分享</span></div>
+ <div class="acts"><button>👍 赞</button><button>💬 评论</button><button data-act="share">↗ 分享</button></div></article>`; };
+const igPost = p => { const m = mediaInner(p); return `<article class="post igp${p.claim ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
+ <div class="hd"><div class="av">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.user)}</b> <small>• ${p.ad ? '赞助内容' : esc(p.time)}</small><small class="timer"></small></div><span>⋯</span></div>
+ <div class="media${m.cls}" style="background:${p.bg}">${tag(p)}${m.html}</div>
+ <div class="acts"><span>♡</span><button aria-label="Comments">💬</button><button data-act="share" aria-label="Share">✈</button><span class="sv">🔖</span></div>
+ <div class="lk">${esc(p.lk)} 次赞</div><div class="cap"><b>${esc(p.user)}</b> ${esc(p.text)}</div><div class="cm">查看全部 ${esc(p.cm)} 条评论</div>
+ <div class="tlres" hidden></div><div class="addc">添加评论…</div></article>`; };
+const reelPost = r => `<article class="post reel${r.claim ? ' news' : ''}" data-id="${r.id}"><div class="rbox"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>${vidHTML(r)}${tag(r)}<div class="tlres" hidden></div>
+ <div class="rhd"><small class="timer"></small><div class="who"><span class="av">${esc(r.name[0])}</span><b>${esc(r.user)}</b><i>关注</i></div><div class="rcap">${esc(r.cap)}</div><div class="aud">♫ 原创音频 · ${esc(r.user)}</div></div></div>
+ <div class="racts"><span>♡<small>${esc(r.lk)}</small></span><button aria-label="Comments">💬<small>${esc(r.cm)}</small></button><button data-act="share" aria-label="Share">✈<small>${esc(r.sh)}</small></button><span>⋯</span></div></article>`;
+const fbStories = () => `<div class="stories"><div class="story new"><div class="top">🧑</div><div class="plus">＋</div><div class="lb">创建快拍</div></div>${stories.map((s, i) => `<button class="story" data-story="${i}" style="background:${s.bg}"><span class="big">${s.ico}</span><span class="ring">${esc(s.name[0])}</span><span class="nm">${esc(s.name)}</span></button>`).join('')}</div>`;
+const igStories = () => `<div class="igst">${stories.map((s, i) => `<button data-story="${i}"><span class="ring"><span style="background:${s.bg}">${s.ico}</span></span><small>${esc(s.user)}</small></button>`).join('')}</div>`;
+const reelsRow = () => `<div class="card reelsrow"><h4>▶ Reels</h4><div class="rthumbs">${reels.map(r => `<button data-reel="${r.id}" style="background:${r.bg}"><span class="ri">${r.ico}</span><small>${esc(r.ocr)}</small><b>${esc(r.user)}</b></button>`).join('')}</div></div>`;
+function mount(scrollTo) {
+  const pg = $('page'); act = null; hover = null;
+  const rv = view === 'reels';
+  if (cur === 'Facebook') {
+    const feed = posts.map(fbPost); feed.splice(2, 0, reelsRow());
+    pg.innerHTML = `<div class="fb"><div class="fbtop"><div class="l"><span class="fblogo">👥</span><span class="fbsearch">🔍 搜索</span></div><div class="fbnav"><button data-view="feed" class="${rv ? '' : 'on'}" aria-label="Home">⌂</button><button data-view="reels" class="${rv ? 'on' : ''}" aria-label="Reels">▶</button><span>👫</span><span>🏪</span><span>◉</span></div><div class="r"><span>▦</span><span>💬<i class="bdg">1</i></span><span>🔔</span><span>🧑</span></div></div>`
+      + (rv ? `<div class="rv dark">${reels.map(reelPost).join('')}</div></div>`
+        : `<div class="fbcols"><aside class="fbl">${FBL.map((x, i) => `<div class="${i ? '' : 'me'}"${x[2] ? ` data-view="${x[2]}" role="button" tabindex="0"` : ''}><i>${x[0]}</i>${x[1]}</div>`).join('')}</aside>
+   <main class="fbc"><div class="card composer"><div class="av">你</div><span class="in">分享你的新鲜事吧！</span><span class="ic">🎥</span><span class="ic">🖼</span><span class="ic">😊</span></div>${fbStories()}${feed.join('')}</main>
+   <aside class="fbr"><h4>赞助内容</h4>${ADS.map(a => `<div class="adrow"><div class="img" style="background:${a[1]}">${a[0]}</div><div><b>${a[2]}</b><small>${a[3]}</small></div></div>`).join('')}<hr><h4>联系人</h4>${PEOPLE.map(n => `<div class="contact"><span class="av">${n[0]}</span>${n}</div>`).join('')}</aside></div></div>`);
+  } else {
+    const nav = [['⌂', '首页', 'feed'], ['🔍', '搜索'], ['🧭', '探索'], ['▶', 'Reels', 'reels'], ['✈', '消息'], ['♡', '通知'], ['＋', '创建'], ['🧑', '主页']];
+    pg.innerHTML = `<div class="ig${rv ? ' reels' : ''}"><aside class="igl"><div class="mark">📷</div>${nav.map(x => `<div class="it${x[2] === view ? ' on' : ''}"${x[2] ? ` data-view="${x[2]}" role="button" tabindex="0"` : ''}><i>${x[0]}</i><span class="lb">${x[1]}</span></div>`).join('')}<div class="it more"><i>☰</i><span class="lb">更多</span></div></aside>`
+      + (rv ? `<main class="rv">${reels.map(reelPost).join('')}</main></div>`
+        : `<main class="igc">${igStories()}${posts.map(igPost).join('')}</main>
+   <aside class="igr"><div class="me"><div class="av">你</div><div class="x"><b>you</b><br><small>You</small></div><span class="f">切换</span></div><h4>为你推荐 <b>查看全部</b></h4>${PEOPLE.map(n => `<div class="sg"><div class="av">${n[0]}</div><div class="x"><b>${n.toLowerCase().replace(/\W+/g, '_')}</b><br><small>为你推荐</small></div><span class="f">关注</span></div>`).join('')}<div class="foot">Look-alike site · not affiliated with any platform</div></aside></div>`);
+  }
+  pg.classList.toggle('snap', rv);
+  for (const s of states.values()) { s.a = pg.querySelector(`article[data-id="${s.p.id}"]`); s.sig = '-'; s.dwell = 0; if (s.a && s.kind === 'reel') vidTick(s.a, s.p, s.t, false); }
+  pg.scrollTop = 0;
+  if (scrollTo) { const a = states.get(scrollTo).a; if (a) pg.scrollTop += a.getBoundingClientRect().top - pg.getBoundingClientRect().top - 70; }
+}
+function sync() {
+  document.querySelectorAll('.btab').forEach(b => b.classList.toggle('on', b.dataset.app === cur));
+  $('url').textContent = cur.toLowerCase() + '-style.example' + (view === 'reels' ? '/reels' : '');
+  $('page').classList.toggle('allowed', allowed()); $('page').classList.toggle('btn', btnOn());
+  menu();
+}
+document.querySelector('.tabsbar').onclick = e => { const b = e.target.closest('.btab'); if (b && b.dataset.app !== cur) { cur = b.dataset.app; view = 'feed'; sync(); mount(); } };
+const setView = (v, at) => { if (viewer) viewer.close(); view = v; sync(); mount(at); };
+
+/* ---------------- checking: POST /api/check (device: desktop) ---------------- */
+async function trigger(s, why) {
+  const p = s.p;
+  if (!D) return enote('Still connecting to TruthLens…');
+  if (!allowed()) return enote('TruthLens is not allowed to read ' + cur + '-style in this browser. Allow it in TruthLens → Settings → Websites.');
+  if (!p.claim) { if (!why.startsWith('P2')) enote('No news claim detected in this ' + (s.kind === 'reel' ? 'video' : s.kind) + '.'); return; }
+  if (recOf(p)) { if (!why.startsWith('P2')) enote('Already checked — open TruthLens from the tray to see the result.'); return; }
+  if (inflight.has(p.id)) return;
+  inflight.add(p.id);
+  try {
+    const r = await post('check', { claim_text: p.text, language: p.lang, app: cur, device: 'desktop', post_ref: 'd:' + p.id, media: s.kind, signals: signalsOf(s.kind, p), trigger: why, claim_key: p.claim });
+    if (r.refused) enote(r.refused);
+    else { log('Sent (' + why + ')'); if (!why.startsWith('P2')) enote('Sent to TruthLens. The result will arrive as a notification.'); }
+  } catch (e) { enote('Could not reach TruthLens: ' + e.message); }
+  finally { inflight.delete(p.id); }
+}
+// Results are NOT shown inside the social sites: they arrive only as TruthLens notifications.
+$('page').addEventListener('click', e => {
+  const v = e.target.closest('[data-view]'); if (v) return setView(v.dataset.view);
+  const rl = e.target.closest('[data-reel]'); if (rl) return setView('reels', rl.dataset.reel);
+  const st = e.target.closest('[data-story]'); if (st) return openStory(+st.dataset.story);
+  const a = e.target.closest('article.post'); if (!a) return;
+  const s = states.get(a.dataset.id), b = e.target.closest('button');
+  if (!b) { if (s.kind === 'reel' && e.target.closest('.vid')) { s.paused = !s.paused; vidTick(a, s.p, s.t, false); } return; }
+  if (b.dataset.check !== undefined) trigger(s, 'P1 · Check button');
+  else if (b.dataset.act === 'share') trigger(s, 'P0 · Share');
+});
+$('page').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.view) setView(e.target.dataset.view); });
+$('page').addEventListener('mouseover', e => { const a = e.target.closest('article.post'); hover = a ? states.get(a.dataset.id) : null; });
+$('page').addEventListener('mouseleave', () => { hover = null; });
+
+/* ---------------- stories: checked after 3.5 s on screen, because they move on by themselves ---------------- */
+function openStory(i) {
+  if (viewer) viewer.close();
+  viewer = storyViewer($('browser'), stories, i, {
+    reply: '回复…',
+    onTick(st, t) {
+      const s = states.get(st.id), sent = !!recOf(st) || inflight.has(st.id);
+      if (sent || !allowed()) viewer.chip('');
+      else if (!D || !D.cfg.auto) viewer.chip('');
+      else if (!st.claim) viewer.chip(hints() ? '◈ TruthLens skipped this on-device: not a news claim — nothing sent' : '');
+      else viewer.chip(hints() ? '◈ Reading the text on this story… ' + Math.min(t, STORY_READ_S).toFixed(1) + ' / ' + STORY_READ_S + ' s' : '');
+      if (st.claim && t >= STORY_READ_S && allowed() && D && D.cfg.auto && !recOf(st) && !inflight.has(st.id)) trigger(s, 'P2 · Story on screen');
+    },
+    onShare: st => trigger(states.get(st.id), 'P0 · Share'),
+    onCheck: allowed() && btnOn() ? st => trigger(states.get(st.id), 'P1 · Check button') : null,
+    onOpen: id => openTL(id),
+    onClose: () => { viewer = null; },
+  });
+}
+
+/* ---------------- focus + dwell (one item at a time) ---------------- */
+// A wide screen shows several posts at once. Focus = the item under the mouse if most of it is visible,
+// otherwise the item filling most of the viewport. Only the focused item accumulates reading/watching time.
+let lastMove = 0; $('page').addEventListener('scroll', () => { lastMove = performance.now(); }); const settled = () => performance.now() - lastMove > 450;
+function focusOf() {
+  const pr = $('page').getBoundingClientRect(), top = pr.top + (cur === 'Facebook' ? 56 : 0), H = pr.bottom - top;
+  const vis = s => { const r = s.a.getBoundingClientRect(), v = Math.max(0, Math.min(r.bottom, pr.bottom) - Math.max(r.top, top)); return { u: v / H, own: v / r.height, d: Math.abs((r.top + r.bottom) / 2 - (top + pr.bottom) / 2) }; };
+  if (hover && hover.a && vis(hover).own >= .6) return hover;
+  let b = null, bu = 0, bd = 1e9;
+  for (const s of states.values()) { if (!s.a) continue; const { u, own, d } = vis(s); if (!(u >= .45 || (own >= .9 && u >= .3))) continue; if (u > bu + .01 || (Math.abs(u - bu) <= .01 && d < bd)) { b = s; bu = u; bd = d; } }
+  return b;
+}
+const thrS = s => s.kind === 'reel' ? s.p.dur * REEL_WATCH : Math.max(2, Math.min(15, s.p.text.split(/\s+/).length / (D ? D.cfg.speed : 240) * 60 * .3));
+let last = performance.now(), paintT = 0;
+setInterval(() => {
+  const t0 = performance.now(), dt = Math.min((t0 - last) / 1000, .3); last = t0;
+  if ((paintT += dt) > .25) { paintT = 0; if (!$('tlmenu').hidden) menu(); }
+  const n = focusOf();
+  if (n !== act) {
+    if (act && act.kind === 'reel' && act.a) vidTick(act.a, act.p, act.t, false);
+    act = n; if (n && !n.p.claim) { const r = n.a.querySelector('.tlres'); r.hidden = false; r.className = 'tlres hint'; r.textContent = '◈ TruthLens skipped this on-device: ' + (n.p.ad ? 'sponsored post' : 'not a news claim') + ' — nothing sent'; }
+  }
+  const blocked = document.hidden || !!viewer;
+  for (const s of states.values()) {
+    if (!s.a) continue;
+    if (s !== act) { if (s.dwell) { s.dwell = 0; s.a.querySelector('.fill').style.width = 0; s.a.querySelector('.timer').textContent = ''; } continue; }
+    const playing = s.kind === 'reel' && !blocked && !s.paused && settled();
+    if (s.kind === 'reel') { if (playing) s.t = (s.t + dt) % s.p.dur; vidTick(s.a, s.p, s.t, playing); }
+    const done = !!recOf(s.p) || inflight.has(s.p.id);
+    if (blocked || (!document.hasFocus() && window === top) || !settled() || done || !s.p.claim || !D || !allowed() || !D.cfg.auto || (s.kind === 'reel' && !playing)) continue;
+    s.dwell += dt; const t = thrS(s);
+    s.a.querySelector('.fill').style.width = Math.min(100, s.dwell / t * 100) + '%'; s.a.querySelector('.timer').textContent = (s.kind === 'reel' ? 'Watched ' : 'Reading ') + s.dwell.toFixed(1) + ' / ' + t.toFixed(1) + ' s';
+    if (s.dwell >= t) { s.dwell = 0; trigger(s, s.kind === 'reel' ? 'P2 · Watched half the video' : 'P2 · Dwell threshold'); }
+  }
+}, 100);
+
+const tick = () => { const d = new Date(); $('clk').innerHTML = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '<br>' + d.toLocaleDateString(); };
+tick(); setInterval(tick, 15000);
+sync(); mount();
+window.__tlReady = true;
+</script></body></html>
