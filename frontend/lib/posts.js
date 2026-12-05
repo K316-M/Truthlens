@@ -1,7 +1,7 @@
 // Fictional content shared by social.html (phone) and desktop.html. Any item with `claim` counts as news.
 // Pages, people, events and numbers are invented. Domains end in .example. Not real news.
 // head = headline graphic (what viral pages post as an image; *word* = highlighted) · link = FB-style link preview
-// img:1 + ph() = a stock photo from ../img (credits: img/CREDITS.md) instead of a coloured card with an emoji
+// img:1 + ph() = a stock photo from ../img (credits: README, "Data sources and credits") instead of a coloured card with an emoji
 
 const ph = (f, pos = 'center') => `url(img/${f}.jpg) ${pos}/cover no-repeat #1c1e21`;
 

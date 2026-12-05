@@ -23,7 +23,7 @@ What the front end expects from a back end (endpoints, request and answer JSON) 
 | `frontend/social.html` | Phone: Instagram-style and Facebook-style apps |
 | `frontend/app.html` | Phone: the TruthLens app (also opened as a window on the computer) |
 | `frontend/lib/` | Shared page code: `client.js` (talks to the back end), `config.js` (back-end address), posts, styles |
-| `frontend/img/` | Free stock photos used in the posts (Unsplash License; photographers in `img/CREDITS.md`). The posts and events are invented |
+| `frontend/img/` | Stock photos used in the posts (see [Data sources and credits](#data-sources-and-credits)) |
 | `scripts/serve-frontend.js` | Small local server for `frontend/` (static files only) |
 
 The pages never talk to each other directly: every check, setting and notification goes through the back end, so a check done on the computer also appears in the phone's TruthLens app.
@@ -82,6 +82,36 @@ Open http://localhost:3000. This serves the pages only. Until a back end is reac
 ## Deploy (Vercel)
 
 The site is static: `vercel.json` serves `frontend/` with clean URLs and sends `/` to `/desktop`. Framework Preset: **Other**, no build command, no environment variables. API keys belong to the back end, never to this repository.
+
+## Data sources and credits
+
+Everything the demo shows, and where it comes from.
+
+| What | Source | Licence / status |
+|---|---|---|
+| Checking posts (AI) | A separate TruthLens back end that calls the Google Gemini API | Google's API terms. On the free tier, Google may use what it receives to improve its products, so the demo uses invented posts only |
+| Posts, pages, people, events, numbers | Written for this demo (`frontend/lib/posts.js`) | Invented. Not real news |
+| News outlets that TruthLens compares with | Parody names (`SRC` in `frontend/lib/logic.js`), e.g. The Comet, Bernasi, 光滑日报 Smooth Daily | Fictional. No real outlet's content is used |
+| “Check it yourself” links | Ministry of Finance (mof.gov.my), Bernama (bernama.com), Sebenarnya.my | Links only. Nothing is copied from these sites |
+| Icons and small pictures | The device's own emoji font | No image files |
+| Photos in posts, stories and reels | [Unsplash](https://unsplash.com), see the list below | [Unsplash License](https://unsplash.com/license): free to use, credit not required (given anyway) |
+
+The photos are stock photos. The posts that use them, and the events in those posts, are invented.
+
+| File (`frontend/img/`) | Photo | Photographer |
+|---|---|---|
+| `fire.jpg` | https://unsplash.com/photos/0e1D8hDsd34 | Jay Heike |
+| `flood.jpg` | https://unsplash.com/photos/Wo3JyKy_Ne8 | Dibakar Roy |
+| `petrol.jpg` | https://unsplash.com/photos/nipgFe8mWB8 | Engin Akyurt |
+| `haze.jpg` | https://unsplash.com/photos/z4l0D6KVtdo | David Kristianto |
+| `money.jpg` | https://unsplash.com/photos/FI4NKaiTePY | Roman Synkevych |
+| `nightmarket.jpg` | https://unsplash.com/photos/1PFrzh7svtk | Ben Kim |
+| `cameron.jpg` | https://unsplash.com/photos/otb0WqG3l34 | Ravin Rau |
+| `nasilemak.jpg` | https://unsplash.com/photos/B_1GyWCsc1s | Aldrin Rachman Pradana |
+| `tap.jpg` | https://unsplash.com/photos/dnRCvxbgSfE | Sanket Mishra |
+| `toll.jpg` | https://unsplash.com/photos/3mYtasegYFE | Zachary Moneypenny |
+| `croc.jpg` | https://unsplash.com/photos/bOwl1x-xJKk | Ben Elliott |
+| `ewallet.jpg` | https://unsplash.com/photos/-PD8WDbSxVQ | Saul Sampson |
 
 ## Limits
 
