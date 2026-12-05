@@ -6,7 +6,7 @@ An AI assistant that works behind your social media (Facebook, Instagram) and co
 
 | Branch | What it is |
 |---|---|
-| `main` (this one) | The **real browser extension** for Chrome and Edge, plus the API it talks to (live news feeds + Claude). The prototype pages are kept here too. |
+| `main` (this one) | The **real browser extension** for Chrome and Edge, plus the API it talks to (live news feeds + Google Gemini). The prototype pages are kept here too. |
 | `demo` | The **clickable prototype** only: simulated phone and computer, prepared results. Deployed at https://truthlens-vert-seven.vercel.app |
 
 ## What is in `main`
@@ -14,7 +14,7 @@ An AI assistant that works behind your social media (Facebook, Instagram) and co
 | Path | Purpose |
 |---|---|
 | `extension/` | Chrome / Edge extension (Manifest V3). Load this folder to use TruthLens. |
-| `core/` | The checker: RSS reader and 7-day headline archive, keyword retrieval, Claude calls, status rules, the public API |
+| `core/` | The checker: RSS reader and 7-day headline archive, keyword retrieval, AI calls (Gemini, or optionally Claude), status rules, the public API |
 | `api/v1/[op].js` | Vercel Function for the extension's API (`/api/v1/health`, `/api/v1/sources`, `/api/v1/check`) |
 | `test/` | Unit tests for `core/` (`npm test`, no network or API key needed) |
 | `scripts/icons.mjs` | Draws the extension icons |
@@ -50,18 +50,20 @@ An AI assistant that works behind your social media (Facebook, Instagram) and co
 
 ### Privacy
 
-Sent to the TruthLens API, and only for posts recognised as news: the post's text (plus the text Facebook/Instagram already put in the image descriptions), a language guess, the 3 chosen outlets, the threshold, and a random id for rate limits. Never sent: your name or account, the page address, pictures, other posts, browsing history. The API sends the text to Claude (Anthropic) to extract the claim and compare it with headlines, and keeps each result for 30 minutes so the same post is not checked twice. The list of results stays in the browser (`chrome.storage.local`).
+Sent to the TruthLens API, and only for posts recognised as news: the post's text (plus the text Facebook/Instagram already put in the image descriptions), a language guess, the 3 chosen outlets, the threshold, and a random id for rate limits. Never sent: your name or account, the page address, pictures, other posts, browsing history. The API sends the text to Google Gemini to extract the claim and compare it with headlines (**on the Gemini API free tier, Google may use that text to improve its products**; the posts are public social-media posts, but say so to users), and keeps each result for 30 minutes so the same post is not checked twice. The list of results stays in the browser (`chrome.storage.local`).
 
 ## How a check works
 
 ```
-post text ──▶ 1. Claude (claude-haiku-5-5): is it news? one checkable claim + search terms in English and Malay
+post text ──▶ 1. Gemini (gemini-3.5-flash-lite): is it news? one checkable claim + search terms in English and Malay
           ──▶ 2. headlines from the user's 3 outlets (RSS, kept 7 days) ──▶ keyword retrieval: top 4 per outlet
-          ──▶ 3. Claude: for each outlet, same / differs / related / none, with confidence and what it says
+          ──▶ 3. Gemini: for each outlet, same / differs / related / none, with confidence and what it says
           ──▶ 4. status rules (core/check.js) ──▶ notification
 ```
 
-- Both Claude calls use **structured outputs** (`client.messages.parse` with a Zod schema), so the answer always has the expected fields.
+- Both calls use **structured output** (a JSON Schema in `responseJsonSchema`, official SDK `@google/genai`), and every answer is checked against the schema again before it is used.
+- If a model is over its free quota (HTTP 429) or unavailable, the next one in `GEMINI_MODELS` is tried; if all fail, the check falls back to keywords.
+- Claude is supported too: leave `GEMINI_API_KEY` unset and set `ANTHROPIC_API_KEY` (model `TL_MODEL`, default `claude-haiku-5-5`).
 - The post and the headlines are treated as untrusted data in the prompts.
 - Below the confidence threshold (default 0.80) a match is only “possible”, never “consistent”.
 - **Without an API key, or when the AI fails or the daily AI budget is used up**, the API still answers using keywords only. Keyword matches are never called “consistent” or “disagree”; they are shown as “possible match” with the headline to open.
@@ -80,7 +82,7 @@ Before a public launch, confirm each publisher's terms for using its feed. No Ch
 | `GET /api/v1/sources` | `{ sources: [{ id, name, lang, kind, site }], default }` |
 | `POST /api/v1/check` | Body: `{ text, lang, sources: [3 ids], threshold, client }`. Answer: `{ status, tone, text, mode: "ai"\|"keyword", claim, claim_en, sources: [{ id, name, state, says, title, link, published, confidence, difference }], notes, cached }` |
 
-Limits (environment variables, optional): `TL_CLIENT_HOURLY` (40 checks per hour per extension), `TL_IP_HOURLY` (120), `TL_DAILY_CAP` (3,000 AI checks per day for everyone; above it, keyword-only), `TL_MODEL` (default `claude-haiku-5-5`). CORS is open so the extension can call it.
+Limits (environment variables, optional): `TL_CLIENT_HOURLY` (40 checks per hour per extension), `TL_IP_HOURLY` (120), `TL_DAILY_CAP` (3,000 AI checks per day for everyone; above it, keyword-only; set it below your free quota: each check uses 2 AI requests), `GEMINI_MODELS` (default `gemini-3.5-flash-lite,gemini-3.8-flash`, tried in order), `GEMINI_PAID=1` (hides the free-tier data note when billing is on). CORS is open so the extension can call it.
 
 ## Deploy the API (Vercel)
 
@@ -89,8 +91,8 @@ Use a **second Vercel project** for `main`, so the clickable demo (project on `d
 1. Vercel → **Add New → Project** → import this repository again. Name it e.g. `truthlens-api`. Framework Preset: **Other**.
 2. After it is created: **Settings → Git → Production Branch** = `main`.
 3. **Storage** → connect the same Upstash Redis database (or a new one). It keeps the headline archive, the result cache and the rate-limit counters.
-4. **Settings → Environment Variables** → add `ANTHROPIC_API_KEY` (create one at https://console.anthropic.com → API Keys). Never put the key in the code or the extension.
-5. **Redeploy**. Open `https://<project>.vercel.app/api/v1/health`: it should show `"ai": true, "store": "redis"`.
+4. **Settings → Environment Variables** → add `GEMINI_API_KEY` (free: Google AI Studio → Get API key). Never put the key in the code or the extension. Check your project's free limits on AI Studio's rate-limit page; they are per project, per day.
+5. **Redeploy**. Open `https://<project>.vercel.app/api/v1/health`: it should show `"ai": true, "provider": "Google Gemini", "store": "redis"`.
 6. Put that address in the extension's settings (or in `DEFAULT_BACKEND` in `extension/shared.js` before sharing the extension).
 
 ## Run locally
@@ -101,7 +103,7 @@ node server.js          # http://localhost:3000, keyword-only
 npm test                # unit tests
 ```
 
-For the AI locally: `ant auth login` once, then start with `TL_AI=1 node server.js` (or set `ANTHROPIC_API_KEY`). The extension's default server is `http://localhost:3000`.
+For the AI locally, set `GEMINI_API_KEY` in your shell before `node server.js` (PowerShell: `$env:GEMINI_API_KEY = "..."`). Do not commit it; `.env*` files are git-ignored. The extension's default server is `http://localhost:3000`.
 
 ## Known limits of the extension
 

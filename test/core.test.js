@@ -142,3 +142,12 @@ test('rss: repairs double-encoded UTF-8 and drops "Section : " prefixes', async 
   assert.equal(demojibake('café 莎阿南'), 'café 莎阿南');
   assert.equal(parseFeed('<rss><item><title>General : Saarani Urges Young ASEAN Leaders</title><link>https://x/1</link></item></rss>')[0].title, 'Saarani Urges Young ASEAN Leaders');
 });
+
+test('ai: answers that bend the schema are rejected, not trusted', async () => {
+  const { valid } = await import('../core/ai.js');
+  const S = { type: 'object', properties: { relation: { type: 'string', enum: ['same', 'none'] }, confidence: { type: 'number' }, terms: { type: 'array', items: { type: 'string' } } }, required: ['relation', 'confidence', 'terms'] };
+  assert.deepEqual(valid({ relation: 'same', confidence: 0.9, terms: ['a'] }, S), { relation: 'same', confidence: 0.9, terms: ['a'] });
+  assert.throws(() => valid({ relation: 'true', confidence: 0.9, terms: [] }, S), /unexpected value/);
+  assert.throws(() => valid({ relation: 'same', confidence: '0.9', terms: [] }, S), /not a number/);
+  assert.throws(() => valid({ relation: 'same', terms: [] }, S), /lacks confidence/);
+});

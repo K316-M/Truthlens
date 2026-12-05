@@ -20,7 +20,7 @@ const parse = b => { if (b && typeof b === 'object') return b; try { return JSON
 export async function handleV1({ method, op, body, ip = '' }, deps = {}) {
   try {
     if (method === 'OPTIONS') return { status: 204, body: null };
-    if (op === 'health' && method === 'GET') return ok({ ok: true, version: VERSION, ai: AI.aiEnabled(), model: AI.aiEnabled() ? AI.MODEL : null, store: kind });
+    if (op === 'health' && method === 'GET') return ok({ ok: true, version: VERSION, ai: AI.aiEnabled(), ...AI.info(), store: kind });
     if (op === 'sources' && method === 'GET') return ok({ sources: publicList(), default: DEFAULT_SEL });
     if (op !== 'check') return err(404, 'Unknown endpoint');
     if (method !== 'POST') return err(405, 'Use POST');

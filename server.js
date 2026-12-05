@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { handle } from './lib/api.js';
 import { kind } from './lib/store.js';
 import { handleV1, CORS } from './core/handler.js';
-import { aiEnabled } from './core/ai.js';
+import { info } from './core/ai.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url)), PORT = +process.env.PORT || 3000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -39,4 +39,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   } catch { res.writeHead(404); res.end('Not found'); }
-}).listen(PORT, () => console.log(`TruthLens on http://localhost:${PORT}  (storage: ${kind}, AI: ${aiEnabled() ? 'on' : 'off, set ANTHROPIC_API_KEY'})`));
+}).listen(PORT, () => console.log(`TruthLens on http://localhost:${PORT}  (storage: ${kind}, AI: ${info().provider || 'off, set GEMINI_API_KEY'})`));
