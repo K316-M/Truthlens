@@ -909,7 +909,7 @@
         if (done && !fin) h += '<div style="margin-top:10px"><button class="btn pri" data-adv="' + k + '">⏩ Simulate ' + STEPS[st] + '</button></div><p class="note">You are only notified if the result changes. Checks stop after 24 h.</p>';
       }
       if (done && /^(Not found|Still)/.test(l.v.status)) h += '<p class="sec">Check it yourself</p><div class="group links">' + LINKS.map(x => '<a href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + x[0] + '<span>↗</span></a>').join('') + '</div>';
-      h += '<p class="sec">Privacy</p><details class="priv"><summary>What was sent to TruthLens</summary><p class="sub" style="margin-top:6px">Only this request was POSTed. Not sent: screenshots, your username, feed history. <code>post_ref</code> lets the social page show the result under the right post.</p><pre>' + esc(JSON.stringify(r.sent, null, 1)) + '</pre></details>';
+      h += '<p class="sec">Privacy</p><details class="priv"><summary>What was sent to TruthLens</summary><p class="sub" style="margin-top:6px">Only the request below was sent. Not sent: screenshots, your username, your feed history. <code>post_ref</code> only tells the social app that this post was already checked, so it is not sent twice.</p><pre>' + esc(JSON.stringify(r.sent, null, 1)) + '</pre></details>';
       h += '<div class="foot">' + (r.reported ? '<button class="tbtn" disabled>Reported ✓</button>' : '<button class="tbtn" data-rep="' + r.id + '">Report wrong match</button>') + '<small>Checked on the ' + (r.device === 'desktop' ? 'computer' : 'phone') + ' · threshold ' + thrOf(r).toFixed(2) + '</small></div>';
       return h + '</div>';
     }
