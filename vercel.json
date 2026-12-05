@@ -3,8 +3,12 @@
     "sin1"
   ],
   "cleanUrls": true,
-  "rewrites": [
-    { "source": "/", "destination": "/desktop" }
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/desktop",
+      "permanent": false
+    }
   ],
   "headers": [
     {
