@@ -13,7 +13,7 @@ This repository is the **web front end**: a simulated computer and phone with a 
 
 The address of the back end is set in one place: `frontend/lib/config.js` (`API_BASE`). `''` means the same site as the pages (`/api/...`).
 
-What the front end expects from a back end (endpoints, request and answer JSON) is described in `API.md`, which is kept with the archived back ends outside this repository.
+What the front end expects from a back end (endpoints, request and answer JSON) is described in [`API.md`](API.md).
 
 ## Folders
 
