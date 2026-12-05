@@ -174,7 +174,7 @@ function postHTML(p, app) {
 const reelHTML = r => `<i class="fill"></i>${vidHTML(r)}<span class="tg" title="Scenario hint">🛈 ${esc(r.kind)}</span><div class="result" hidden></div>
  <div class="rhd"><small class="timer"></small><div class="who"><span class="av">${esc(r.name[0])}</span>${esc(r.user)}<i>关注</i></div><div class="rcap">${esc(r.cap)}</div><div class="aud">♫ 原创音频 · ${esc(r.user)}</div></div>
  <div class="rail"><button><b>♡</b>${r.lk}</button><button><b>💬</b>${r.cm}</button><button data-act="share"><b>✈</b>${r.sh}</button><button><b>⋯</b></button></div><div class="fb-in"><span>发消息…</span>❤️👍😆</div>`;
-const storyRow = app => '<div class="strow" role="list">' + stories.map((s, i) => `<button data-story="${i}" role="listitem" style="${app === 'fb' ? 'background:' + s.bg : ''}"><span class="big">${s.ico}</span><span class="ring"><span style="background:${s.bg}">${app === 'ig' ? s.ico : esc(s.name[0])}</span></span><small>${esc(app === 'ig' ? s.user : s.name)}</small></button>`).join('') + '</div>';
+const storyRow = app => '<div class="strow" role="list">' + stories.map((s, i) => `<button data-story="${i}" role="listitem" style="${app === 'fb' ? 'background:' + s.bg : ''}">${s.img ? '' : `<span class="big">${s.ico}</span>`}<span class="ring"><span style="background:${s.bg}">${app === 'ig' ? (s.img ? '' : s.ico) : esc(s.name[0])}</span></span><small>${esc(app === 'ig' ? s.user : s.name)}</small></button>`).join('') + '</div>';
 
 let act = null;
 function mount() {

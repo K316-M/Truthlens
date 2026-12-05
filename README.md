@@ -23,6 +23,7 @@ What the front end expects from a back end (endpoints, request and answer JSON) 
 | `frontend/social.html` | Phone: Instagram-style and Facebook-style apps |
 | `frontend/app.html` | Phone: the TruthLens app (also opened as a window on the computer) |
 | `frontend/lib/` | Shared page code: `client.js` (talks to the back end), `config.js` (back-end address), posts, styles |
+| `frontend/img/` | Free stock photos used in the posts (Unsplash License; photographers in `img/CREDITS.md`). The posts and events are invented |
 | `scripts/serve-frontend.js` | Small local server for `frontend/` (static files only) |
 
 The pages never talk to each other directly: every check, setting and notification goes through the back end, so a check done on the computer also appears in the phone's TruthLens app.

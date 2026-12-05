@@ -7,11 +7,15 @@ export const STORY_READ_S = 3.5;     // a news story is checked once it has been
 export const REEL_WATCH = .5;        // a news reel is checked after half of it has been watched
 
 const CSS = `
-.ng{container-type:inline-size;position:relative;overflow:hidden;color:#fff;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:6% 7%;text-align:left}
+.ng{container-type:inline-size;position:relative;overflow:hidden;color:#fff;display:flex!important;flex-direction:column;justify-content:flex-end;align-items:flex-start!important;padding:6% 7%;text-align:left}
 .ng .ngi{position:absolute;right:-4%;top:-6%;font-size:min(46cqi,190px);opacity:.28;transform:rotate(-12deg);line-height:1;pointer-events:none}
 .ngt{background:#e53935;color:#fff;font:800 clamp(10px,3.2cqi,14px)/1.2 system-ui,sans-serif;letter-spacing:1px;padding:3px 8px;border-radius:3px;margin-bottom:8px;position:relative}
-.ngh{font:800 clamp(18px,8.4cqi,40px)/1.12 system-ui,sans-serif;text-shadow:0 2px 10px #0009;position:relative;max-width:92%}
-.ngw{font-size:clamp(10px,2.8cqi,13px);opacity:.85;margin-top:10px;position:relative}
+.ngh{font:800 clamp(18px,8.4cqi,40px)/1.28 system-ui,sans-serif;text-shadow:0 2px 10px #0009;position:relative;max-width:92%}
+.ngh mark{background:#ffd60a;color:#111;padding:0 .14em;border-radius:3px;text-shadow:none;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ngw{position:absolute;left:4%;top:5%;display:flex;align-items:center;gap:6px;font:700 clamp(10px,2.6cqi,13px)/1 system-ui,sans-serif;background:#000000a0;padding:4px 11px 4px 4px;border-radius:20px}
+.ngw i{font-style:normal;width:clamp(16px,4.4cqi,22px);height:clamp(16px,4.4cqi,22px);border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:.85em}
+.pic{background-color:#1c1e21}.ng.pic::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,#000000e0 0%,#00000099 40%,#0000 72%)}
+.svf.ng.pic::before{background:linear-gradient(to top,#000000b0,#0000004d 45%,#000000b0)}
 .lmeta{background:#f0f2f5;padding:10px 16px;border-bottom:1px solid #e4e6eb;color:#050505;line-height:1.3}.lmeta small{display:block;color:#65676b;font-size:12px;text-transform:uppercase}.lmeta b{display:block;font-size:16px;margin:2px 0}.lmeta span{color:#65676b;font-size:13px}
 /* simulated short video */
 .vid{position:absolute;inset:0;overflow:hidden;color:#fff;background:#000;cursor:pointer;container-type:inline-size}
@@ -40,16 +44,21 @@ const CSS = `
 let injected = false;
 export function injectMediaCSS() { if (injected) return; injected = true; const s = document.createElement('style'); s.textContent = CSS; document.head.append(s); }
 
-// Post media: a "news graphic" (headline text on a coloured card, as viral pages post) or a plain picture stand-in.
+// Headline text: *word* is drawn highlighted, as viral news cards do.
+const hl = s => esc(s).replace(/\*([^*]+)\*/g, '<mark>$1</mark>');
+// The page's name stamped on its own picture (top left), as pages do with images they post.
+const badge = p => `<span class="ngw"><i>${esc(p.name[0])}</i>${esc(p.name)}</span>`;
+
+// Post media: a "news graphic" (headline over a photo or a coloured card, as viral pages post), a photo, or an emoji stand-in.
 export function mediaInner(p) {
-  if (!p.head) return { cls: '', html: p.ico };
-  return { cls: ' ng', html: `<span class="ngi">${p.ico}</span>${p.head.tag ? `<span class="ngt">${esc(p.head.tag)}</span>` : ''}<b class="ngh">${esc(p.head.h)}</b><span class="ngw">@${esc(p.user)}</span>` };
+  if (!p.head) return { cls: p.img ? ' pic' : '', html: p.img ? '' : p.ico };
+  return { cls: ' ng' + (p.img ? ' pic' : ''), html: `${p.img ? '' : `<span class="ngi">${p.ico}</span>`}${badge(p)}${p.head.tag ? `<span class="ngt">${esc(p.head.tag)}</span>` : ''}<b class="ngh">${hl(p.head.h)}</b>` };
 }
 // FB-style link preview under the picture (fictional .example domains only).
 export const linkMeta = p => p.link ? `<div class="lmeta"><small>${esc(p.link.dom)}</small><b>${esc(p.link.t)}</b><span>${esc(p.link.d || '')}</span></div>` : '';
 
 // Simulated short video: animated background, on-screen text, timed subtitles, progress bar.
-export const vidHTML = r => `<div class="vid" style="--bg:${r.bg}"><div class="vbg"></div><div class="vico">${r.ico}</div>${r.ocr ? `<div class="vocr">${esc(r.ocr)}</div>` : ''}<div class="vsub"><span></span></div><div class="vplay">▶</div><span class="vsnd" aria-hidden="true">🔊</span><div class="vbar"><i></i></div></div>`;
+export const vidHTML = r => `<div class="vid" style="--bg:${r.bg}"><div class="vbg"></div>${r.img ? '' : `<div class="vico">${r.ico}</div>`}${r.ocr ? `<div class="vocr">${esc(r.ocr)}</div>` : ''}<div class="vsub"><span></span></div><div class="vplay">▶</div><span class="vsnd" aria-hidden="true">🔊</span><div class="vbar"><i></i></div></div>`;
 export function vidTick(el, r, t, playing) {
   const v = el.querySelector('.vid'); if (!v) return;
   v.classList.toggle('playing', !!playing);
@@ -71,8 +80,9 @@ export function storyViewer(host, list, start, h = {}) {
     const s = list[i]; t = 0;
     $('.av').textContent = s.name[0]; $('.svn').textContent = s.user; $('.svt').textContent = s.time || '';
     const f = $('.svf');
-    if (s.head && s.claim) { f.className = 'svf ng'; f.style.background = s.bg; f.innerHTML = `<span class="ngi">${s.ico}</span>${s.tag ? `<span class="ngt">${esc(s.tag)}</span>` : ''}<b class="ngh">${esc(s.head)}</b>${s.sub ? `<span class="svs">${esc(s.sub)}</span>` : ''}`; }
-    else { f.className = 'svf plain'; f.style.background = s.bg; f.innerHTML = `<span class="pi">${s.ico}</span><span class="ph">${esc(s.head || '')}</span>`; }
+    const pic = s.img ? ' pic' : '';
+    if (s.head && s.claim) { f.className = 'svf ng' + pic; f.style.background = s.bg; f.innerHTML = `${pic ? '' : `<span class="ngi">${s.ico}</span>`}${s.tag ? `<span class="ngt">${esc(s.tag)}</span>` : ''}<b class="ngh">${hl(s.head)}</b>${s.sub ? `<span class="svs">${esc(s.sub)}</span>` : ''}`; }
+    else { f.className = 'svf plain' + pic; f.style.background = s.bg; f.innerHTML = `${pic ? '' : `<span class="pi">${s.ico}</span>`}<span class="ph">${esc(s.head || '')}</span>`; }
     el.querySelectorAll('.svbars b').forEach((b, k) => b.style.width = k < i ? '100%' : '0');
     $('.svchip').hidden = true;
     if (h.onCheck) $('.svck').hidden = !s.claim; // ◈ Check only on stories recognised as news
