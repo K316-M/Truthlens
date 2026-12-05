@@ -7,10 +7,6 @@ button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;paddin
 /* ---------- browser window ---------- */
 .win{position:absolute;border-radius:9px;overflow:hidden;box-shadow:0 12px 40px #0008,0 0 0 1px #0006;display:flex;flex-direction:column}
 #browser{left:12px;right:12px;top:10px;bottom:58px;background:#fff}
-.tabsbar{flex:none;height:38px;background:#35231c;display:flex;align-items:flex-end;padding:0 0 0 8px;gap:2px;color:#f2e6df;user-select:none}
-.btab{height:31px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:8px 8px 0 0;font-size:12.5px;min-width:180px;max-width:220px;color:#e6d6cc}
-.btab.on{background:#4a3128;color:#fff}.btab:not(.on):hover{background:#ffffff14}.btab .fi{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px}.btab .x{margin-left:auto;opacity:.6}
-.tabsbar .plus{padding:0 12px 8px;font-size:18px;opacity:.8}.tabsbar .wc{margin-left:auto;align-self:stretch;display:flex}.tabsbar .wc span{width:46px;display:grid;place-items:center;font-size:13px}
 .addr{flex:none;height:42px;background:#4a3128;display:flex;align-items:center;gap:6px;padding:0 10px;color:#eadbd2}
 .addr .nb{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px}.addr .nb:hover{background:#ffffff1a}
 .url{flex:1;height:30px;border-radius:15px;background:#2a1b16;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;color:#fff}.url small{color:#bba79c}
@@ -84,26 +80,10 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 .rbox .rcap{margin-top:6px}.rbox .aud{font-size:12px;opacity:.9;margin-top:4px}.rbox .timer{color:#fff}
 .rbox .tlres{position:absolute;left:10px;right:10px;top:36px;margin:0;z-index:5}.rbox .tlchk{top:48px;right:10px;background:#14243bd9;color:#fff;border-color:#ffffff55}.rbox .fill{border-radius:10px 0 0 0}
 .racts{display:flex;flex-direction:column;gap:16px;padding-bottom:10px}.racts button,.racts span{display:flex;flex-direction:column;align-items:center;font-size:24px;color:#050505}.racts small{font-size:12px}.rv.dark .racts button,.rv.dark .racts span{color:#e4e6eb}
-.ig.reels{grid-template-columns:240px 1fr}
 #browser>.stv{top:80px;--svh:94%;--svr:10px;background:#1a1a1af2}
 .svchip .sp{border-color:#ffffff55;border-top-color:#fff}
-/* ---------- IG-style desktop ---------- */
-.ig{background:#fff;min-height:100%;color:#000;display:grid;grid-template-columns:240px 1fr 340px}
-.igl{position:sticky;top:0;align-self:start;height:calc(100vh - 148px);border-right:1px solid #dbdbdb;padding:26px 12px 16px;display:flex;flex-direction:column}
-.igl .mark{font-size:28px;padding:0 12px 22px}.igl div.it{display:flex;align-items:center;gap:16px;padding:12px;border-radius:8px;font-size:15px}.igl div.it:hover{background:#f2f2f2}.igl div.it.on{font-weight:700}.igl i{font-style:normal;font-size:22px;width:26px;text-align:center}
-.igl .more{margin-top:auto}
-.igc{display:flex;flex-direction:column;align-items:center;padding:22px 0 60px}
-.igst{display:flex;gap:16px;margin-bottom:22px;width:470px;overflow:hidden}.igst button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;width:70px;flex:none}.igst small{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.igst .ring{width:66px;height:66px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f9a03f,#d6246e,#7b2ff7)}.igst .ring span{width:100%;height:100%;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;font-size:24px;background:#eee}
-.igp{width:470px;border-bottom:1px solid #dbdbdb;padding-bottom:16px;margin-bottom:16px}
-.igp .hd{display:flex;align-items:center;gap:10px;padding:0 0 10px}.igp .av{width:34px;height:34px;font-size:13px;outline:2px solid #d6246e;outline-offset:2px}.igp .nm{flex:1;font-size:14px;line-height:1.25}.igp .nm small{color:#737373}
-.igp .media{height:470px;border-radius:4px;display:grid;place-items:center;font-size:120px;position:relative;border:1px solid #dbdbdb;overflow:hidden}
-.igp .acts{display:flex;gap:14px;padding:10px 0 6px;font-size:22px}.igp .acts .sv{margin-left:auto}.igp .lk{font-weight:600;font-size:14px}.igp .cap{font-size:14px}.igp .cm{color:#737373;font-size:14px;margin-top:4px}.igp .addc{color:#737373;font-size:14px;margin-top:6px}
-.igp .tlres{margin:10px 0 0}.igp .tlchk{right:30px;top:4px}
-.igr{padding:34px 20px 0 10px;position:sticky;top:0;align-self:start}.igr .me,.igr .sg{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:14px}.igr .me .av{width:44px;height:44px}.igr .sg .av{width:44px;height:44px;font-size:14px}
-.igr .x{flex:1;line-height:1.25}.igr small{color:#737373}.igr .f{color:#0095f6;font-weight:600;font-size:12.5px}.igr h4{display:flex;justify-content:space-between;color:#737373;font-size:14px;margin:18px 0 12px}.igr h4 b{color:#000;font-size:12px}.igr .foot{color:#c7c7c7;font-size:12px;margin-top:20px}
-@media (max-width:1250px){.fbcols{grid-template-columns:minmax(180px,1fr) minmax(480px,640px) 0}.fbr{display:none}.ig{grid-template-columns:80px 1fr 300px}.igl .lb{display:none}}
-@media (max-width:1000px){.fbcols{grid-template-columns:1fr}.fbl{display:none}.ig{grid-template-columns:80px 1fr}.igr{display:none}}
+@media (max-width:1250px){.fbcols{grid-template-columns:minmax(180px,1fr) minmax(480px,640px) 0}.fbr{display:none}}
+@media (max-width:1000px){.fbcols{grid-template-columns:1fr}.fbl{display:none}}
 /* ---------- taskbar + tray + toasts ---------- */
 .taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;background:#1c2330e6;backdrop-filter:blur(20px);border-top:1px solid #ffffff1a;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#fff;padding:0 10px;z-index:40}
 .tb-l{font-size:12px;display:flex;align-items:center;gap:8px;opacity:.9}.tb-c{display:flex;align-items:center;gap:4px}
@@ -142,8 +122,7 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 </style></head><body>
 <div id="screen">
  <div class="win" id="browser">
-  <div class="chrome" id="chrome"><div class="tabsbar"><button class="btab on" data-app="Facebook"><span class="fi" style="background:#1877f2">👥</span><span>Facebook-style</span><span class="x">✕</span></button><button class="btab" data-app="Instagram"><span class="fi" style="background:linear-gradient(45deg,#f9a03f,#d6246e,#7b2ff7)">📷</span><span>Instagram-style</span><span class="x">✕</span></button><span class="plus">＋</span><span class="wc"><span>—</span><span>▢</span><span>✕</span></span></div>
-  <div class="addr"><span class="nb">←</span><span class="nb">→</span><span class="nb">⟳</span><div class="url"><small>⊙</small><span id="url">facebook-style.example</span></div><span class="nb">☆</span><button class="ext" id="extbtn" title="TruthLens browser connector: passes the text of posts you stop on to the TruthLens tray app">◈</button><button class="nb" id="fsbtn" title="Full screen (Esc to leave)">⛶</button><span class="nb">⋮</span></div></div>
+  <div class="chrome" id="chrome"><div class="addr"><span class="nb">←</span><span class="nb">→</span><span class="nb">⟳</span><div class="url"><small>⊙</small><span id="url">facebook-style.example</span></div><span class="nb">☆</span><button class="ext" id="extbtn" title="TruthLens browser connector: passes the text of posts you stop on to the TruthLens tray app">◈</button><button class="nb" id="fsbtn" title="Full screen (Esc to leave)">⛶</button><span class="nb">⋮</span></div></div>
   <div id="page"></div>
   <div class="etoast" id="etoast" hidden role="status"></div>
  </div>
@@ -179,10 +158,11 @@ import { injectMediaCSS, mediaInner, linkMeta, vidHTML, vidTick, storyViewer, ST
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 injectMediaCSS();
-// ?tl=off: a plain FB-style / IG-style test site with the built-in TruthLens switched off, for testing a real browser extension.
+// ?tl=off: a plain FB-style test site with the built-in TruthLens switched off, for testing a real browser extension.
 const BARE = param('tl') === 'off';
 if (BARE) document.body.classList.add('bare');
-let D = null, cur = param('app') === 'Instagram' ? 'Instagram' : 'Facebook', view = param('view') === 'reels' ? 'reels' : 'feed';
+// The browser shows one site, Facebook-style (Instagram-style is on the phone page).
+let D = null; const cur = 'Facebook'; let view = param('view') === 'reels' ? 'reels' : 'feed';
 let unread = 0, act = null, hover = null, viewer = null;
 // Everything that can be checked: feed posts, reels and stories. a = its element while it is on screen.
 const states = new Map(), inflight = new Set();
@@ -259,7 +239,7 @@ $('edgeT').onclick = () => scr.classList.toggle('peek-top');
 $('edgeB').onclick = e => { e.stopPropagation(); scr.classList.toggle('peek-bot'); };
 function menu() {
   if (!D) return;
-  const on = Object.keys(D.cfg.apps).filter(a => D.cfg.apps[a]);
+  const on = [cur].filter(a => D.cfg.apps[a]);
   $('tlstate').textContent = on.length ? '● Active · reading ' + on.map(a => a + '-style').join(', ') : '○ Paused · no websites allowed';
   $('tlnotif').checked = !D.cfg.muted;
   const r = lastRec && D.recs[lastRec] || Object.values(D.recs).filter(x => x.device === 'desktop').sort((a, b) => b.at - a.at)[0];
@@ -310,34 +290,21 @@ const fbPost = p => { const m = mediaInner(p); return `<article class="post card
  <div class="tlres" hidden></div><div class="txt">${esc(p.text)}</div><div class="media${m.cls}" style="background:${p.bg}">${tag(p)}${m.html}</div>${linkMeta(p)}
  <div class="cnt"><span>👍❤️ ${esc(p.lk)}</span><span>${esc(p.cm)} 条评论 · ${esc(p.sh)} 次分享</span></div>
  <div class="acts"><button>👍 赞</button><button>💬 评论</button><button data-act="share">↗ 分享</button></div></article>`; };
-const igPost = p => { const m = mediaInner(p); return `<article class="post igp${p.claim && !BARE ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
- <div class="hd"><div class="av">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.user)}</b> <small>• ${p.ad ? '赞助内容' : esc(p.time)}</small><small class="timer"></small></div><span>⋯</span></div>
- <div class="media${m.cls}" style="background:${p.bg}">${tag(p)}${m.html}</div>
- <div class="acts"><span>♡</span><button aria-label="Comments">💬</button><button data-act="share" aria-label="Share">✈</button><span class="sv">🔖</span></div>
- <div class="lk">${esc(p.lk)} 次赞</div><div class="cap"><b>${esc(p.user)}</b> ${esc(p.text)}</div><div class="cm">查看全部 ${esc(p.cm)} 条评论</div>
- <div class="tlres" hidden></div><div class="addc">添加评论…</div></article>`; };
 const reelPost = r => `<article class="post reel${r.claim && !BARE ? ' news' : ''}" data-id="${r.id}"><div class="rbox"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>${vidHTML(r)}${tag(r)}<div class="tlres" hidden></div>
  <div class="rhd"><small class="timer"></small><div class="who"><span class="av">${esc(r.name[0])}</span><b>${esc(r.user)}</b><i>关注</i></div><div class="rcap">${esc(r.cap)}</div><div class="aud">♫ 原创音频 · ${esc(r.user)}</div></div></div>
  <div class="racts"><span>♡<small>${esc(r.lk)}</small></span><button aria-label="Comments">💬<small>${esc(r.cm)}</small></button><button data-act="share" aria-label="Share">✈<small>${esc(r.sh)}</small></button><span>⋯</span></div></article>`;
 const fbStories = () => `<div class="stories"><div class="story new"><div class="top">🧑</div><div class="plus">＋</div><div class="lb">创建快拍</div></div>${stories.map((s, i) => `<button class="story" data-story="${i}" style="background:${s.bg}"><span class="big">${s.ico}</span><span class="ring">${esc(s.name[0])}</span><span class="nm">${esc(s.name)}</span></button>`).join('')}</div>`;
-const igStories = () => `<div class="igst">${stories.map((s, i) => `<button data-story="${i}"><span class="ring"><span style="background:${s.bg}">${s.ico}</span></span><small>${esc(s.user)}</small></button>`).join('')}</div>`;
 const reelsRow = () => `<div class="card reelsrow"><h4>▶ Reels</h4><div class="rthumbs">${reels.map(r => `<button data-reel="${r.id}" style="background:${r.bg}"><span class="ri">${r.ico}</span><small>${esc(r.ocr)}</small><b>${esc(r.user)}</b></button>`).join('')}</div></div>`;
 function mount(scrollTo) {
   const pg = $('page'); act = null; hover = null;
   const rv = view === 'reels';
-  if (cur === 'Facebook') {
+  {
     const feed = posts.map(fbPost); feed.splice(2, 0, reelsRow());
     pg.innerHTML = `<div class="fb"><div class="fbtop"><div class="l"><span class="fblogo">👥</span><span class="fbsearch">🔍 搜索</span></div><div class="fbnav"><button data-view="feed" class="${rv ? '' : 'on'}" aria-label="Home">⌂</button><button data-view="reels" class="${rv ? 'on' : ''}" aria-label="Reels">▶</button><span>👫</span><span>🏪</span><span>◉</span></div><div class="r"><span>▦</span><span>💬<i class="bdg">1</i></span><span>🔔</span><span>🧑</span></div></div>`
       + (rv ? `<div class="rv dark">${reels.map(reelPost).join('')}</div></div>`
         : `<div class="fbcols"><aside class="fbl">${FBL.map((x, i) => `<div class="${i ? '' : 'me'}"${x[2] ? ` data-view="${x[2]}" role="button" tabindex="0"` : ''}><i>${x[0]}</i>${x[1]}</div>`).join('')}</aside>
    <main class="fbc"><div class="card composer"><div class="av">你</div><span class="in">分享你的新鲜事吧！</span><span class="ic">🎥</span><span class="ic">🖼</span><span class="ic">😊</span></div>${fbStories()}${feed.join('')}</main>
    <aside class="fbr"><h4>赞助内容</h4>${ADS.map(a => `<div class="adrow"><div class="img" style="background:${a[1]}">${a[0]}</div><div><b>${a[2]}</b><small>${a[3]}</small></div></div>`).join('')}<hr><h4>联系人</h4>${PEOPLE.map(n => `<div class="contact"><span class="av">${n[0]}</span>${n}</div>`).join('')}</aside></div></div>`);
-  } else {
-    const nav = [['⌂', '首页', 'feed'], ['🔍', '搜索'], ['🧭', '探索'], ['▶', 'Reels', 'reels'], ['✈', '消息'], ['♡', '通知'], ['＋', '创建'], ['🧑', '主页']];
-    pg.innerHTML = `<div class="ig${rv ? ' reels' : ''}"><aside class="igl"><div class="mark">📷</div>${nav.map(x => `<div class="it${x[2] === view ? ' on' : ''}"${x[2] ? ` data-view="${x[2]}" role="button" tabindex="0"` : ''}><i>${x[0]}</i><span class="lb">${x[1]}</span></div>`).join('')}<div class="it more"><i>☰</i><span class="lb">更多</span></div></aside>`
-      + (rv ? `<main class="rv">${reels.map(reelPost).join('')}</main></div>`
-        : `<main class="igc">${igStories()}${posts.map(igPost).join('')}</main>
-   <aside class="igr"><div class="me"><div class="av">你</div><div class="x"><b>you</b><br><small>You</small></div><span class="f">切换</span></div><h4>为你推荐 <b>查看全部</b></h4>${PEOPLE.map(n => `<div class="sg"><div class="av">${n[0]}</div><div class="x"><b>${n.toLowerCase().replace(/\W+/g, '_')}</b><br><small>为你推荐</small></div><span class="f">关注</span></div>`).join('')}<div class="foot">Look-alike site · not affiliated with any platform</div></aside></div>`);
   }
   pg.classList.toggle('snap', rv);
   for (const s of states.values()) { s.a = pg.querySelector(`article[data-id="${s.p.id}"]`); s.sig = '-'; s.dwell = 0; if (s.a && s.kind === 'reel') vidTick(s.a, s.p, s.t, false); }
@@ -345,12 +312,11 @@ function mount(scrollTo) {
   if (scrollTo) { const a = states.get(scrollTo).a; if (a) pg.scrollTop += a.getBoundingClientRect().top - pg.getBoundingClientRect().top - 70; }
 }
 function sync() {
-  document.querySelectorAll('.btab').forEach(b => b.classList.toggle('on', b.dataset.app === cur));
   $('url').textContent = cur.toLowerCase() + '-style.example' + (view === 'reels' ? '/reels' : '');
   $('page').classList.toggle('allowed', allowed()); $('page').classList.toggle('btn', btnOn());
   menu();
 }
-document.querySelector('.tabsbar').onclick = e => { const b = e.target.closest('.btab'); if (b && b.dataset.app !== cur) { cur = b.dataset.app; view = 'feed'; sync(); mount(); } };
+
 const setView = (v, at) => { if (viewer) viewer.close(); view = v; sync(); mount(at); };
 
 /* ---------------- checking: POST /api/check (device: desktop) ---------------- */
@@ -410,7 +376,7 @@ function openStory(i) {
 // otherwise the item filling most of the viewport. Only the focused item accumulates reading/watching time.
 let lastMove = 0; $('page').addEventListener('scroll', () => { lastMove = performance.now(); }); const settled = () => performance.now() - lastMove > 450;
 function focusOf() {
-  const pr = $('page').getBoundingClientRect(), top = pr.top + (cur === 'Facebook' ? 56 : 0), H = pr.bottom - top;
+  const pr = $('page').getBoundingClientRect(), top = pr.top + 56, H = pr.bottom - top;
   const vis = s => { const r = s.a.getBoundingClientRect(), v = Math.max(0, Math.min(r.bottom, pr.bottom) - Math.max(r.top, top)); return { u: v / H, own: v / r.height, d: Math.abs((r.top + r.bottom) / 2 - (top + pr.bottom) / 2) }; };
   if (hover && hover.a && vis(hover).own >= .6) return hover;
   let b = null, bu = 0, bd = 1e9;

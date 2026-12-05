@@ -922,7 +922,7 @@
       let h = '<div class="view">' + (DESK ? '' : '<p class="h1">Settings</p>') + (ui.msg ? '<div class="alert" role="alert">' + esc(ui.msg) + '</div>' : '');
       h += '<p class="note" style="margin:0 4px 4px">' + (DESK ? '💻 Settings for <b>this computer</b>. Your phone has its own.' : '📱 Settings for <b>this phone</b>. TruthLens on your computer has its own.') + '</p>';
       // Phone: the apps TruthLens may read. Computer: the websites the browser extension may read.
-      h += '<p class="sec">' + (DESK ? 'Websites in this browser' : 'App permissions') + '</p><div class="group">' + Object.keys(APPS).map(a => row(a + '-style' + (DESK ? ' website' : ''), c.apps[a] ? 'Allowed · reads the text of news posts you stop on' : 'Not allowed · TruthLens never reads ' + (DESK ? 'this site' : 'this app'),
+      h += '<p class="sec">' + (DESK ? 'Websites in this browser' : 'App permissions') + '</p><div class="group">' + (DESK ? ['Facebook'] : Object.keys(APPS)).map(a => row(a + '-style' + (DESK ? ' website' : ''), c.apps[a] ? 'Allowed · reads the text of news posts you stop on' : 'Not allowed · TruthLens never reads ' + (DESK ? 'this site' : 'this app'),
         '<input type="checkbox" class="sw" role="switch" data-app="' + a + '" ' + (c.apps[a] ? 'checked' : '') + ' aria-label="Allow ' + a + '-style">', '<span class="appic" style="background:' + APPIC[a][1] + '">' + APPIC[a][0] + '</span>')).join('')
         + '</div><p class="note">Turning one off removes ◈ Check there and stops automatic checks.</p>';
       if (DESK) h += '<p class="sec">Browser extension</p><div class="group">' + row('Show ◈ Check on news posts', 'A small button on posts, Reels and stories that TruthLens recognises as news.', sw('btn', c.btn, 'Show the Check button')) + '</div>';

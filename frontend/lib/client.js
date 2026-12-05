@@ -1,5 +1,6 @@
-// Browser-side link to the server. The two pages never talk to each other directly:
-// each one POSTs to /api/* and polls GET /api/state; the server relays events between them.
+// Browser-side link to the backend. The pages never talk to each other directly:
+// each one POSTs to api/* and polls GET api/state; the backend relays events between them.
+import { API_BASE } from './config.js';
 
 const q = new URLSearchParams(location.search);
 export const room = (q.get('room') || 'main').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'main';
@@ -25,7 +26,7 @@ function apply(j) {
 }
 
 export async function post(op, body = {}) {
-  const r = await fetch('api/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, dev, since, ...body }) });
+  const r = await fetch(API_BASE + 'api/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, dev, since, ...body }) });
   const j = await r.json().catch(() => ({ error: 'Bad response (' + r.status + ')' }));
   if (j.error) throw new Error(j.error);
   apply(j);
@@ -36,7 +37,7 @@ export function connect(who, h, device = 'phone') {
   handlers = h; dev = device;
   const tick = async () => {
     try {
-      const r = await fetch('api/state?' + new URLSearchParams({ room, who, dev, since }), { cache: 'no-store' });
+      const r = await fetch(API_BASE + 'api/state?' + new URLSearchParams({ room, who, dev, since }), { cache: 'no-store' });
       const j = await r.json();
       if (j.error) throw new Error(j.error);
       apply(j); h.onStatus && h.onStatus(null, j);
