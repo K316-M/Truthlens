@@ -4,7 +4,7 @@
   ],
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/", "destination": "/desktop.html" }
+    { "source": "/", "destination": "/desktop" }
   ],
   "headers": [
     {
