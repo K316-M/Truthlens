@@ -20,5 +20,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/v1/*.js": {
+      "maxDuration": 30
+    }
+  }
 }

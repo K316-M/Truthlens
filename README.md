@@ -1,8 +1,120 @@
 # TruthLens
 
-An AI assistant that works behind your social media (Instagram, Facebook) and compares the news you read with what 3 Malaysian news outlets of your choice report about the same topic. It compares, it does not judge: it shows what each source says side by side, and “not found” never means “false”.
+An AI assistant that works behind your social media (Facebook, Instagram) and compares the news you read with what 3 Malaysian news outlets of your choice report about the same story. It compares, it does not judge: it shows what each outlet says side by side, and “not found” never means “false”.
 
-This repository is a **working prototype**: three web pages linked through a small server, deployable to Vercel with an Upstash Redis database. Check results are prepared fixtures for now; the AI and the news feeds are not connected yet (see “AI & data” in the app for the intended design).
+## Branches
+
+| Branch | What it is |
+|---|---|
+| `main` (this one) | The **real browser extension** for Chrome and Edge, plus the API it talks to (live news feeds + Claude). The prototype pages are kept here too. |
+| `demo` | The **clickable prototype** only: simulated phone and computer, prepared results. Deployed at https://truthlens-vert-seven.vercel.app |
+
+## What is in `main`
+
+| Path | Purpose |
+|---|---|
+| `extension/` | Chrome / Edge extension (Manifest V3). Load this folder to use TruthLens. |
+| `core/` | The checker: RSS reader and 7-day headline archive, keyword retrieval, Claude calls, status rules, the public API |
+| `api/v1/[op].js` | Vercel Function for the extension's API (`/api/v1/health`, `/api/v1/sources`, `/api/v1/check`) |
+| `test/` | Unit tests for `core/` (`npm test`, no network or API key needed) |
+| `scripts/icons.mjs` | Draws the extension icons |
+| everything else | The prototype pages (described in the second half of this file) |
+
+## Install the extension (Chrome or Edge, desktop)
+
+1. Download this repository (GitHub → Code → Download ZIP) and unzip it.
+2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `extension` folder.
+4. The settings page opens. Under **Advanced → TruthLens server**, enter the address of your deployed API (see below) and press **Save & test**. It should say “Connected”.
+5. Open Facebook or Instagram in the browser.
+
+### What it does
+
+- **Finds posts that look like news, on your computer.** Personal posts, food, ads (“Sponsored”) are skipped and nothing is sent.
+- **◈ Check** appears only on posts recognised as news.
+- **Automatic checks:** a news post that stays on screen long enough for you to read it (based on your reading speed, 2–15 s) is checked once. Nothing is checked while you scroll.
+- **Results arrive as notifications**, never inside Facebook or Instagram. Click one to see the details: the post, the claim compared, and what each of your 3 outlets reports, with a link to its article.
+- **Anywhere else:** select text, right-click → **Check with TruthLens**.
+- One check at a time; the same post within 30 minutes is answered from the earlier result.
+
+### Status words (same as the prototype)
+
+| Status | Meaning |
+|---|---|
+| Consistent across 3 sources | All 3 outlets report the same core facts |
+| Sources disagree on details | The event is reported, but a figure, date, place or scope differs. Each outlet is shown; no winner is picked |
+| Found in 2 of 3 sources | Some outlets carry it, some do not (often the case for local news) |
+| Possible match — please review | A similar headline exists, but the AI is not confident, or only keywords matched |
+| Not found in any of the 3 sources yet | Nothing similar. This does **not** mean the claim is false |
+| Sources unavailable right now | The outlets' feeds could not be read; nothing was compared |
+
+### Privacy
+
+Sent to the TruthLens API, and only for posts recognised as news: the post's text (plus the text Facebook/Instagram already put in the image descriptions), a language guess, the 3 chosen outlets, the threshold, and a random id for rate limits. Never sent: your name or account, the page address, pictures, other posts, browsing history. The API sends the text to Claude (Anthropic) to extract the claim and compare it with headlines, and keeps each result for 30 minutes so the same post is not checked twice. The list of results stays in the browser (`chrome.storage.local`).
+
+## How a check works
+
+```
+post text ──▶ 1. Claude (claude-haiku-5-5): is it news? one checkable claim + search terms in English and Malay
+          ──▶ 2. headlines from the user's 3 outlets (RSS, kept 7 days) ──▶ keyword retrieval: top 4 per outlet
+          ──▶ 3. Claude: for each outlet, same / differs / related / none, with confidence and what it says
+          ──▶ 4. status rules (core/check.js) ──▶ notification
+```
+
+- Both Claude calls use **structured outputs** (`client.messages.parse` with a Zod schema), so the answer always has the expected fields.
+- The post and the headlines are treated as untrusted data in the prompts.
+- Below the confidence threshold (default 0.80) a match is only “possible”, never “consistent”.
+- **Without an API key, or when the AI fails or the daily AI budget is used up**, the API still answers using keywords only. Keyword matches are never called “consistent” or “disagree”; they are shown as “possible match” with the headline to open.
+
+### News data
+
+Public RSS feeds of 10 Malaysian outlets (`core/sources.js`): Bernama, Free Malaysia Today, New Straits Times, Malay Mail, Malaysiakini, Berita Harian, Harian Metro, Utusan Malaysia, Kosmo!, Sinar Harian. Only headline, a short summary, time and link are used, and every result links to the outlet. Feeds are read at most every 10 minutes and their headlines kept for 7 days, so a story can still be found after it has left the live feed.
+
+Before a public launch, confirm each publisher's terms for using its feed. No Chinese-language outlet is included yet: their feeds were not reachable, so that needs a partnership.
+
+## The API
+
+| Endpoint | Body / answer |
+|---|---|
+| `GET /api/v1/health` | `{ ok, version, ai, model, store }` |
+| `GET /api/v1/sources` | `{ sources: [{ id, name, lang, kind, site }], default }` |
+| `POST /api/v1/check` | Body: `{ text, lang, sources: [3 ids], threshold, client }`. Answer: `{ status, tone, text, mode: "ai"\|"keyword", claim, claim_en, sources: [{ id, name, state, says, title, link, published, confidence, difference }], notes, cached }` |
+
+Limits (environment variables, optional): `TL_CLIENT_HOURLY` (40 checks per hour per extension), `TL_IP_HOURLY` (120), `TL_DAILY_CAP` (3,000 AI checks per day for everyone; above it, keyword-only), `TL_MODEL` (default `claude-haiku-5-5`). CORS is open so the extension can call it.
+
+## Deploy the API (Vercel)
+
+Use a **second Vercel project** for `main`, so the clickable demo (project on `demo`) is not affected:
+
+1. Vercel → **Add New → Project** → import this repository again. Name it e.g. `truthlens-api`. Framework Preset: **Other**.
+2. After it is created: **Settings → Git → Production Branch** = `main`.
+3. **Storage** → connect the same Upstash Redis database (or a new one). It keeps the headline archive, the result cache and the rate-limit counters.
+4. **Settings → Environment Variables** → add `ANTHROPIC_API_KEY` (create one at https://console.anthropic.com → API Keys). Never put the key in the code or the extension.
+5. **Redeploy**. Open `https://<project>.vercel.app/api/v1/health`: it should show `"ai": true, "store": "redis"`.
+6. Put that address in the extension's settings (or in `DEFAULT_BACKEND` in `extension/shared.js` before sharing the extension).
+
+## Run locally
+
+```
+npm install
+node server.js          # http://localhost:3000, keyword-only
+npm test                # unit tests
+```
+
+For the AI locally: `ant auth login` once, then start with `TL_AI=1 node server.js` (or set `ANTHROPIC_API_KEY`). The extension's default server is `http://localhost:3000`.
+
+## Known limits of the extension
+
+- Facebook and Instagram change their page structure often; the post finder (`extension/content.js`) is best effort and may need updates.
+- Only text is read. Text inside images is used only when the site itself describes it (“May be an image of text that says …”). Videos and stories are not read on the computer yet.
+- RSS feeds carry recent headlines only; older stories may come back as “not found yet”.
+- Similarity and confidence are the AI's judgement, not a measurement. The threshold needs a labelled evaluation set (not built yet).
+
+---
+
+# The prototype (clickable demo)
+
+The rest of this file describes the prototype pages. They are also served by the API deployment, but they do not use the extension's API: their results are prepared fixtures (`lib/logic.js`).
 
 ## The three pages
 
