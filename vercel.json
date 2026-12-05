@@ -1,7 +1,20 @@
 {
+  "regions": [
+    "sin1"
+  ],
   "cleanUrls": true,
-  "rewrites": [{ "source": "/", "destination": "/desktop.html" }],
+  "rewrites": [
+    { "source": "/", "destination": "/desktop.html" }
+  ],
   "headers": [
-    { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
   ]
 }
