@@ -485,54 +485,6 @@
       font-size: 11.5px
     }
 
-    .step {
-      display: flex;
-      gap: 12px;
-      padding: 0 14px
-    }
-
-    .step .dotc {
-      display: flex;
-      flex-direction: column;
-      align-items: center
-    }
-
-    .step .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 2px solid #b9c6da;
-      background: #fff;
-      margin-top: 14px;
-      flex: none
-    }
-
-    .step.done .dot {
-      background: var(--acc);
-      border-color: var(--acc)
-    }
-
-    .step .ln {
-      flex: 1;
-      width: 2px;
-      background: var(--line)
-    }
-
-    .step:last-child .ln {
-      display: none
-    }
-
-    .step .tx {
-      padding: 10px 0;
-      flex: 1;
-      font-size: 13.5px
-    }
-
-    .step .tx small {
-      display: block;
-      color: var(--ink3)
-    }
-
     .btn {
       border: 1px solid var(--line);
       background: #fff;
@@ -567,29 +519,6 @@
 
     .links a span {
       color: var(--ink3)
-    }
-
-    details.priv {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13.5px
-    }
-
-    details.priv summary {
-      cursor: pointer;
-      font-weight: 600
-    }
-
-    pre {
-      margin: 8px 0 0;
-      font-size: 11.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      background: #f1f4f9;
-      padding: 10px;
-      border-radius: 8px
     }
 
     .foot {
@@ -810,7 +739,7 @@
   </div>
   <script>setTimeout(function () { if (window.__tlReady) return; var d = document.createElement("div"); d.setAttribute("role", "alert"); d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 system-ui,sans-serif"; d.textContent = "The page script did not load. Running locally? Stop the server (Ctrl+C), run npm run dev again, then reload this page."; document.body.appendChild(d) }, 4000)</script>
   <script type="module">
-    import { SRC, APPS, PATHS, MEDIA, STEPS, LINKS, C, st1, verdict, progress } from './lib/logic.js';
+    import { SRC, APPS, PATHS, MEDIA, LINKS, C, st1, verdict, progress } from './lib/logic.js';
     import { chime, swipeable } from './lib/media.js';
     import { room, now, post, connect, pageUrl, param } from './lib/client.js';
     import { shell } from './lib/shell.js';
@@ -893,7 +822,7 @@
       }).join('');
     }
     function detailHTML(r) {
-      const k = r.claim, c = C[k], l = look(r), done = l.pr.state === 'done', st = D.steps[k] || 0, fin = D.late[k];
+      const k = r.claim, c = C[k], l = look(r), done = l.pr.state === 'done';
       let h = '<div class="view">' + (wide() ? '' : '<button class="back" data-back>‹ Alerts</button>');
       h += '<div class="hero ' + l.cls + (ui.flash === r.id ? ' flash' : '') + '"><span class="si big ' + l.cls + '" aria-hidden="true">' + l.ic + '</span><div><p class="h1">' + (done ? esc(l.v.status) : 'Checking your 3 sources…') + '</p><p>'
         + (done ? esc(l.v.text) : l.pr.n === -2 ? 'Queued — TruthLens checks one post at a time.' : l.pr.n === -1 ? 'On-device: news ✓ · claim extracted.' : 'Comparing with source ' + Math.min(3, l.pr.n + 1) + ' of 3.') + '</p>'
@@ -904,12 +833,9 @@
       if (kind !== 'post') h += '<p class="note">' + (r.media === 'reel' ? 'TruthLens turned what is said and written in the video into one sentence on the device. The video itself was not sent.' : 'Stories disappear after a few seconds, so TruthLens read the text on screen and sent you the result as a notification.') + '</p>';
       h += '<p class="sec">What your 3 sources say</p><div class="group">' + srcRows(r, done ? 3 : Math.max(0, l.pr.n)) + '</div>';
       if (c.type && done && l.v.status.startsWith('Sources')) h += '<p class="note">Difference: ' + esc(c.type) + '. Each source is shown — TruthLens does not pick a winner.</p>';
-      if (c.later) {
-        h += '<p class="sec">Re-check schedule</p><div class="group" style="padding:4px 0">' + STEPS.map((s, i) => { const d = fin || i < st; return '<div class="step' + (d ? ' done' : '') + '"><div class="dotc"><span class="dot"></span><span class="ln"></span></div><div class="tx"><b>' + s + '</b><small>' + (d ? (i < 2 ? 'No change — no notification sent' : 'Final: ' + esc(c.later.status)) : 'Scheduled') + '</small></div></div>'; }).join('') + '</div>';
-        if (done && !fin) h += '<div style="margin-top:10px"><button class="btn pri" data-adv="' + k + '">⏩ Simulate ' + STEPS[st] + '</button></div><p class="note">You are only notified if the result changes. Checks stop after 24 h.</p>';
-      }
+      // Re-checking later is a planned feature: described here, not simulated.
+      if (done && l.v.status.startsWith('Not found')) h += '<p class="sec">Re-check later · planned</p><p class="note">In the full version, TruthLens will check this claim again later (for example after 30 minutes, 2 hours and the next morning) and notify you only if one of your sources reports it.</p>';
       if (done && /^(Not found|Still)/.test(l.v.status)) h += '<p class="sec">Check it yourself</p><div class="group links">' + LINKS.map(x => '<a href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + x[0] + '<span>↗</span></a>').join('') + '</div>';
-      h += '<p class="sec">Privacy</p><details class="priv"><summary>What was sent to TruthLens</summary><p class="sub" style="margin-top:6px">Only the request below was sent. Not sent: screenshots, your username, your feed history. <code>post_ref</code> only tells the social app that this post was already checked, so it is not sent twice.</p><pre>' + esc(JSON.stringify(r.sent, null, 1)) + '</pre></details>';
       h += '<div class="foot">' + (r.reported ? '<button class="tbtn" disabled>Reported ✓</button>' : '<button class="tbtn" data-rep="' + r.id + '">Report wrong match</button>') + '<small>Checked on the ' + (r.device === 'desktop' ? 'computer' : 'phone') + ' · threshold ' + thrOf(r).toFixed(2) + '</small></div>';
       return h + '</div>';
     }
@@ -945,12 +871,14 @@
 <div class="li"><span class="num">3</span><div><b>Semantic retrieval</b><p>Multilingual embeddings (candidate: multilingual-e5-small, MIT) over partner headlines, so the same claim in other words or languages still matches.</p><div class="lim">Limit: similarity ≠ truth; the threshold needs labelled data.</div></div></div>
 <div class="li"><span class="num">4</span><div><b>Short videos and stories</b><p>On the device: OCR reads text drawn on frames, speech-to-text (candidate: Whisper small, MIT) transcribes what is said, and the caption is added. Only the one-sentence claim leaves the device. Stories are checked after a few seconds on screen because they move on by themselves.</p><div class="lim">Limit: heavy on battery; music, slang and code-switching lower transcript quality. Simulated in this prototype.</div></div></div>
 <div class="li"><span class="num">5</span><div><b>Detail comparison</b><p>LLM/NLI compares numbers, dates and places in the retrieved snippets — e.g. “2 injured” vs “12 injured”.</p><div class="lim">Limit: must cite source text; low confidence ⇒ “possible match”, never “verified”.</div></div></div></div>
+<h3>What is sent for each check</h3><div class="group">
+<div class="li"><div><b>Sent</b><p>The post's text (for videos and stories: one sentence made on the device), its language, the app and device, which parts were read (names only, e.g. “post text”), how the check started, your 3 chosen outlets, and an id for the post so it is not checked twice.</p></div></div>
+<div class="li"><div><b>Never sent</b><p>Screenshots, photos, videos, camera or microphone, your username or profile, other posts, browsing history. Posts that are not news are not sent at all.</p></div></div></div>
 <h3>Data sources</h3><div class="group">
 <div class="li"><div><b>Partner news feeds</b><p>3 user-chosen outlets: headline, snippet, time, link via licensed API/RSS. No full articles. Assumption — no agreement signed yet. The outlet names shown are parodies.</p></div></div>
 <div class="li"><div><b>Fact-check data</b><p>Google Fact Check Tools API (ClaimReview), subject to Google terms and quotas; Sebenarnya.my — link-out only unless permitted.</p></div></div>
 <div class="li"><div><b>Official portals</b><p>Ministries, Bernama: link-out references for checking it yourself.</p></div></div>
 <div class="li"><div><b>Evaluation set</b><p>Small labelled EN/MS/ZH claim set built by the team — not built yet.</p></div></div>
-<div class="li"><div><b>Never collected</b><p>Screenshots, camera/mic, profile, browsing history.</p></div></div>
 <div class="li"><div><b>This demo</b><p>The posts, pages, events and outlet names are invented. Photos are stock photos from Unsplash (Unsplash License). Checks are done by the TruthLens back end with the Google Gemini API. Full list of sources and photographers: <a href="https://github.com/K316-M/Truthlens#data-sources-and-credits" target="_blank" rel="noopener">Data sources and credits</a>.</p></div></div></div>
 <h3>Key limitations</h3><div class="group"><div class="li"><div><p>Coverage gaps (new or local news ≠ false) · possible outlet bias · matching errors · seconds-to-minutes latency · video and stories need on-device OCR and speech-to-text (simulated here) · platform terms and OS permissions limit background access (iOS: share sheet only; computer: browser extension) · legal review needed for publisher partnerships and wording.</p></div></div></div></div>`;
 
@@ -962,7 +890,7 @@
       document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
       if (ui.detail && !D.recs[ui.detail]) ui.detail = null;
       const n = now(), recs = Object.values(D.recs);
-      const s = JSON.stringify([t, ui.detail, ui.msg, ui.flash, ui.filter, ui.sel, wide(), D.cfgs, D.late, D.steps, recs.map(r => [r.id, progress(r, n).n, r.reported])]);
+      const s = JSON.stringify([t, ui.detail, ui.msg, ui.flash, ui.filter, ui.sel, wide(), D.cfgs, D.late, recs.map(r => [r.id, progress(r, n).n, r.reported])]);
       if (!force && s === sig) return;
       const a = document.activeElement;
       if (!force && b.contains(a) && a.type === 'range') return; // don't yank a slider mid-drag
@@ -989,7 +917,6 @@
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.back !== undefined) { ui.detail = null; render(true); }
       else if (t.dataset.filter) { ui.filter = t.dataset.filter; render(true); }
-      else if (t.dataset.adv) { t.disabled = true; await send('advance', { claim: t.dataset.adv }); }
       else if (t.dataset.rep) { t.disabled = true; await send('report', { rec: t.dataset.rep }); }
       else if (t.dataset.reset !== undefined) { if (confirm('Wipe all checks and settings in room “' + room + '” for every device in it?')) { await send('reset'); location.reload(); } }
       else if (t.dataset.id) { const fresh = ui.detail !== t.dataset.id; ui.detail = t.dataset.id; render(true); if (fresh) toTop(); }

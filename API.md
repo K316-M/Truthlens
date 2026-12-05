@@ -21,7 +21,6 @@ A backend that only does part 2 can still be used. The room-sync part would then
 | `POST /api/check` | social and desktop pages | see below | Starts a check (one at a time per room) and returns the snapshot |
 | `POST /api/open` | social page | `{ rec }` | Tells the app page in the same room to open that result (`open` event) |
 | `POST /api/settings` | app page | `{ cfg }`: part of one device's settings | Changes only that device's settings. Exactly 3 sources are required |
-| `POST /api/advance` | app page | `{ claim }` | Demo only: simulates the next scheduled re-check of an unconfirmed claim |
 | `POST /api/report` | app page | `{ rec }` | Stores a "wrong match" report |
 | `POST /api/reset` | app page | `{}` | Wipes the room. Pages reload when `epoch` changes |
 
@@ -61,12 +60,13 @@ Every POST answer is the snapshot plus `result` (whatever that operation returns
   "cfg":  { "apps": {"Instagram":1,"Facebook":1}, "path":"ext", "auto":1, "btn":1, "speed":300, "thr":80, "sel":[1,3,6], "muted":0 },
   "cfgs": { "phone": { … }, "desktop": { … } },
   "recs": { "r…": { record } },
-  "late": {}, "steps": {},
+  "late": {},
   "online": { "app": true, "social": false },
   "events": [ { "id":"v…", "at": 1796…, "type":"notify", "dev":"desktop", "rec":"r…", "title":"◈ Sources disagree on details", "body":"…" } ]
 }
 ```
 
+- `late`: used only by the old prepared answers. A real back end can send `{}` or leave it out.
 - `cfg.sel` holds 3 indexes into the source list (`SRC` in `frontend/lib/logic.js`). `cfg.thr` is the match threshold × 100.
 - `events`: only those with `since < at <= now`, for this `dev` (or with no `dev`). Types: `notify` (show a notification), `open` (app page: open `rec`), `log` (console only). Each event `id` is unique; pages drop repeats.
 - A result notification is stored with `at` = the time the check finishes, so it is handed out only once it is due.

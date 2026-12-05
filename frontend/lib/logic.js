@@ -83,7 +83,7 @@ export function progress(r, now) {
 
 export function notifText(k, cfg, late, sel) {
   const v = verdict(k, cfg, late, sel);
-  const body = C[k].later && !(late && late[k]) && v.status.startsWith('Not found') ? 'No similar report in your 3 sources yet. We will re-check and tell you if it changes.' : v.text;
+  const body = C[k].later && !(late && late[k]) && v.status.startsWith('Not found') ? 'No similar report in your 3 sources yet. Not found does not mean false.' : v.text;
   return { title: '◈ ' + v.status, body: body.length > 140 ? body.slice(0, 140).replace(/\s+\S*$/, '') + '…' : body };
 }
 
