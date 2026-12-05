@@ -1,13 +1,13 @@
-// Local dev server (no dependencies): node server.js → http://localhost:3000
-// Serves the static pages and the same /api/* handler Vercel uses. Without Redis env vars, data lives in memory.
+// Local dev server (no dependencies): npm run dev (or node backend/dev-server.js) → http://localhost:3000
+// Serves frontend/ as static files and the same /api/* handler Vercel uses. Without Redis env vars, data lives in memory.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, normalize, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handle } from './lib/api.js';
-import { kind } from './lib/store.js';
+import { handle } from './api.js';
+import { kind } from './store.js';
 
-const ROOT = dirname(fileURLToPath(import.meta.url)), PORT = +process.env.PORT || 3000;
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'frontend'), PORT = +process.env.PORT || 3000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
 // Top-level pages and any browser module in lib/ (new lib files work without editing this list).
 const isPublic = p => /^\/[a-z-]+\.html$/.test(p) || /^\/lib\/[a-z-]+\.js$/.test(p);

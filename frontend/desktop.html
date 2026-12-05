@@ -16,6 +16,19 @@ button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;paddin
 .url{flex:1;height:30px;border-radius:15px;background:#2a1b16;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;color:#fff}.url small{color:#bba79c}
 .addr .ext{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#9cc3ff;font-weight:700}.addr .ext:hover{background:#ffffff1a}
 #page{flex:1;min-height:0;overflow-y:auto;position:relative}
+.chrome{flex:none}
+body.bare .tlchk,body.bare .tlres,body.bare .fill,body.bare .timer,body.bare #extbtn,body.bare #traytl,body.bare #tbtl,body.bare #toasts,body.bare #chevdot{display:none!important}
+/* Full screen (like F11, the default): the browser fills the screen. Mouse to the top edge → tabs and address bar;
+   to the bottom edge → taskbar (TruthLens is in its tray). Esc or ⛶ switches between full screen and the window view. */
+#screen.fs{border:0}
+#screen.fs #browser{inset:0;border-radius:0;box-shadow:none}
+#screen.fs .chrome{position:absolute;left:0;right:0;top:0;z-index:31;transform:translateY(-100%);transition:transform .18s ease-out}
+#screen.fs.peek-top .chrome{transform:none;box-shadow:0 6px 18px #0006}
+#screen.fs .taskbar{transform:translateY(100%);transition:transform .18s ease-out}
+#screen.fs.peek-bot .taskbar{transform:none}
+#screen.fs:not(.peek-bot) #toasts{bottom:14px}
+#screen.fs .etoast{top:14px}
+.edge{position:absolute;left:0;right:0;height:6px;z-index:41;display:none}#screen.fs .edge{display:block}.edge.t{top:0}.edge.b{bottom:0}
 .etoast{position:absolute;right:14px;top:86px;z-index:32;background:#14243bf2;color:#fff;padding:10px 14px;border-radius:10px;font-size:13px;max-width:360px;box-shadow:0 6px 20px #0005}
 /* ---------- shared post bits ---------- */
 article.post{position:relative}
@@ -129,13 +142,14 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 </style></head><body>
 <div id="screen">
  <div class="win" id="browser">
-  <div class="tabsbar"><button class="btab on" data-app="Facebook"><span class="fi" style="background:#1877f2">👥</span><span>Facebook-style</span><span class="x">✕</span></button><button class="btab" data-app="Instagram"><span class="fi" style="background:linear-gradient(45deg,#f9a03f,#d6246e,#7b2ff7)">📷</span><span>Instagram-style</span><span class="x">✕</span></button><span class="plus">＋</span><span class="wc"><span>—</span><span>▢</span><span>✕</span></span></div>
-  <div class="addr"><span class="nb">←</span><span class="nb">→</span><span class="nb">⟳</span><div class="url"><small>⊙</small><span id="url">facebook-style.example</span></div><span class="nb">☆</span><button class="ext" id="extbtn" title="TruthLens browser connector: passes the text of posts you stop on to the TruthLens tray app">◈</button><span class="nb">⋮</span></div>
+  <div class="chrome" id="chrome"><div class="tabsbar"><button class="btab on" data-app="Facebook"><span class="fi" style="background:#1877f2">👥</span><span>Facebook-style</span><span class="x">✕</span></button><button class="btab" data-app="Instagram"><span class="fi" style="background:linear-gradient(45deg,#f9a03f,#d6246e,#7b2ff7)">📷</span><span>Instagram-style</span><span class="x">✕</span></button><span class="plus">＋</span><span class="wc"><span>—</span><span>▢</span><span>✕</span></span></div>
+  <div class="addr"><span class="nb">←</span><span class="nb">→</span><span class="nb">⟳</span><div class="url"><small>⊙</small><span id="url">facebook-style.example</span></div><span class="nb">☆</span><button class="ext" id="extbtn" title="TruthLens browser connector: passes the text of posts you stop on to the TruthLens tray app">◈</button><button class="nb" id="fsbtn" title="Full screen (Esc to leave)">⛶</button><span class="nb">⋮</span></div></div>
   <div id="page"></div>
   <div class="etoast" id="etoast" hidden role="status"></div>
  </div>
  <div class="win" id="tlwin" hidden><div class="tlbar" id="tlbar"><b>◈</b>TruthLens<span class="wc"><button id="tlmin" aria-label="Minimise">—</button><button aria-label="Maximise" tabindex="-1">▢</button><button class="cl" id="tlclose" aria-label="Close">✕</button></span></div><iframe id="tlframe" title="TruthLens"></iframe></div>
  <div id="toasts" aria-live="polite"></div>
+ <div class="edge t" id="edgeT" aria-hidden="true"></div><div class="edge b" id="edgeB" aria-hidden="true"></div>
  <div class="flyout" id="tray" hidden role="menu" aria-label="Hidden icons">
   <button title="Cloud storage (decorative)">☁</button><button title="Security (decorative)">🛡</button><button title="Audio (decorative)">🎧</button><button title="Bluetooth (decorative)">ᛒ</button>
   <button class="tl" id="traytl" title="TruthLens — reading allowed social sites">◈<span class="dot" hidden></span></button></div>
@@ -156,7 +170,7 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
   <div class="tb-r"><button class="chev" id="chev" aria-label="Show hidden icons" aria-expanded="false">⌃<span class="dot" id="chevdot" hidden></span></button><span class="sys">EN 📶 🔊 🔋</span><span class="clk" id="clk"></span></div>
  </div>
 </div>
-<script>setTimeout(function(){if(window.__tlReady)return;var d=document.createElement("div");d.setAttribute("role","alert");d.style.cssText="position:fixed;left:24px;right:24px;bottom:70px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 system-ui,sans-serif";d.textContent="The page script did not load. Running locally? Stop node server.js (Ctrl+C), start it again, then reload this page.";document.body.appendChild(d)},4000)</script>
+<script>setTimeout(function(){if(window.__tlReady)return;var d=document.createElement("div");d.setAttribute("role","alert");d.style.cssText="position:fixed;left:24px;right:24px;bottom:70px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 system-ui,sans-serif";d.textContent="The page script did not load. Running locally? Stop the server (Ctrl+C), run npm run dev again, then reload this page.";document.body.appendChild(d)},4000)</script>
 <script type="module">
 import { progress, verdict } from './lib/logic.js';
 import { room, now, post, connect, pageUrl, param } from './lib/client.js';
@@ -165,6 +179,9 @@ import { injectMediaCSS, mediaInner, linkMeta, vidHTML, vidTick, storyViewer, ST
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 injectMediaCSS();
+// ?tl=off: a plain FB-style / IG-style test site with the built-in TruthLens switched off, for testing a real browser extension.
+const BARE = param('tl') === 'off';
+if (BARE) document.body.classList.add('bare');
 let D = null, cur = param('app') === 'Instagram' ? 'Instagram' : 'Facebook', view = param('view') === 'reels' ? 'reels' : 'feed';
 let unread = 0, act = null, hover = null, viewer = null;
 // Everything that can be checked: feed posts, reels and stories. a = its element while it is on screen.
@@ -212,6 +229,34 @@ $('chev').onclick = e => { e.stopPropagation(); const open = $('tray').hidden &&
 $('traytl').onclick = e => { e.stopPropagation(); $('tray').hidden = true; $('tlmenu').hidden = false; place($('tlmenu')); menu(); };
 $('traytl').oncontextmenu = e => { e.preventDefault(); $('traytl').click(); };
 document.addEventListener('click', e => { if (!e.target.closest('.flyout,#chev')) closeFly(); });
+
+/* ---------------- full screen (like F11) ---------------- */
+// Default on. The tabs/address bar and the taskbar slide in when the mouse reaches the top or bottom edge,
+// and the taskbar stays while the tray or the TruthLens menu is open.
+const scr = $('screen');
+const flyOpen = () => !$('tray').hidden || !$('tlmenu').hidden;
+function setFs(on, real) {
+  scr.classList.toggle('fs', on); scr.classList.remove('peek-top', 'peek-bot');
+  $('fsbtn').title = on ? 'Leave full screen (Esc)' : 'Full screen';
+  sessionStorage.tl_fs = on ? '1' : '0';
+  // ⛶ also asks the real browser for full screen, so the page looks like a computer screen.
+  if (real && on && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+}
+setFs(sessionStorage.tl_fs !== '0');
+$('fsbtn').onclick = e => { e.stopPropagation(); setFs(!scr.classList.contains('fs'), true); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !flyOpen() && scr.classList.contains('fs') && !document.fullscreenElement) setFs(false); });
+document.addEventListener('mousemove', e => {
+  if (!scr.classList.contains('fs')) return;
+  const top = scr.classList.contains('peek-top'), bot = scr.classList.contains('peek-bot');
+  if (e.clientY <= 6) scr.classList.add('peek-top');
+  else if (top && e.clientY > $('chrome').offsetHeight + 24) scr.classList.remove('peek-top');
+  if (e.clientY >= innerHeight - 6) scr.classList.add('peek-bot');
+  else if (bot && e.clientY < innerHeight - 72 && !flyOpen() && !e.target.closest('.flyout')) scr.classList.remove('peek-bot');
+});
+// Touch screens: tap the edge strips.
+$('edgeT').onclick = () => scr.classList.toggle('peek-top');
+$('edgeB').onclick = e => { e.stopPropagation(); scr.classList.toggle('peek-bot'); };
 function menu() {
   if (!D) return;
   const on = Object.keys(D.cfg.apps).filter(a => D.cfg.apps[a]);
@@ -260,18 +305,18 @@ const FBL = [['🧑', '你'], ['👫', '好友'], ['🕘', '回忆'], ['🔖', '
 const ADS = [['✈', 'linear-gradient(135deg,#4facfe,#00f2fe)', 'Jalan-Jalan Travel — up to 50% off', 'jalanjalan.example'], ['🛍', 'linear-gradient(135deg,#f6d365,#fda085)', 'KedaiKu 12.12 sale', 'kedaiku.example']];
 const PEOPLE = ['Aina R.', 'Wei Jie', 'Priya K.', 'Daniel T.', 'Mei Ling'];
 const tag = p => '<span class="tg" title="Scenario hint">🛈 ' + esc(p.kind) + '</span>';
-const fbPost = p => { const m = mediaInner(p); return `<article class="post card fbp${p.claim ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
+const fbPost = p => { const m = mediaInner(p); return `<article class="post card fbp${p.claim && !BARE ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
  <div class="hd"><div class="av">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.name)}</b>${p.ad ? '' : ' · <span class="fl">关注</span>'}<small>${p.ad ? '赞助内容 · 🌐' : (p.ai ? 'AI 内容 · ' : '') + esc(p.time) + ' · 🌐'}</small><small class="timer"></small></div><div class="ac"><span>⋯</span><span>✕</span></div></div>
  <div class="tlres" hidden></div><div class="txt">${esc(p.text)}</div><div class="media${m.cls}" style="background:${p.bg}">${tag(p)}${m.html}</div>${linkMeta(p)}
  <div class="cnt"><span>👍❤️ ${esc(p.lk)}</span><span>${esc(p.cm)} 条评论 · ${esc(p.sh)} 次分享</span></div>
  <div class="acts"><button>👍 赞</button><button>💬 评论</button><button data-act="share">↗ 分享</button></div></article>`; };
-const igPost = p => { const m = mediaInner(p); return `<article class="post igp${p.claim ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
+const igPost = p => { const m = mediaInner(p); return `<article class="post igp${p.claim && !BARE ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
  <div class="hd"><div class="av">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.user)}</b> <small>• ${p.ad ? '赞助内容' : esc(p.time)}</small><small class="timer"></small></div><span>⋯</span></div>
  <div class="media${m.cls}" style="background:${p.bg}">${tag(p)}${m.html}</div>
  <div class="acts"><span>♡</span><button aria-label="Comments">💬</button><button data-act="share" aria-label="Share">✈</button><span class="sv">🔖</span></div>
  <div class="lk">${esc(p.lk)} 次赞</div><div class="cap"><b>${esc(p.user)}</b> ${esc(p.text)}</div><div class="cm">查看全部 ${esc(p.cm)} 条评论</div>
  <div class="tlres" hidden></div><div class="addc">添加评论…</div></article>`; };
-const reelPost = r => `<article class="post reel${r.claim ? ' news' : ''}" data-id="${r.id}"><div class="rbox"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>${vidHTML(r)}${tag(r)}<div class="tlres" hidden></div>
+const reelPost = r => `<article class="post reel${r.claim && !BARE ? ' news' : ''}" data-id="${r.id}"><div class="rbox"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>${vidHTML(r)}${tag(r)}<div class="tlres" hidden></div>
  <div class="rhd"><small class="timer"></small><div class="who"><span class="av">${esc(r.name[0])}</span><b>${esc(r.user)}</b><i>关注</i></div><div class="rcap">${esc(r.cap)}</div><div class="aud">♫ 原创音频 · ${esc(r.user)}</div></div></div>
  <div class="racts"><span>♡<small>${esc(r.lk)}</small></span><button aria-label="Comments">💬<small>${esc(r.cm)}</small></button><button data-act="share" aria-label="Share">✈<small>${esc(r.sh)}</small></button><span>⋯</span></div></article>`;
 const fbStories = () => `<div class="stories"><div class="story new"><div class="top">🧑</div><div class="plus">＋</div><div class="lb">创建快拍</div></div>${stories.map((s, i) => `<button class="story" data-story="${i}" style="background:${s.bg}"><span class="big">${s.ico}</span><span class="ring">${esc(s.name[0])}</span><span class="nm">${esc(s.name)}</span></button>`).join('')}</div>`;
@@ -310,6 +355,7 @@ const setView = (v, at) => { if (viewer) viewer.close(); view = v; sync(); mount
 
 /* ---------------- checking: POST /api/check (device: desktop) ---------------- */
 async function trigger(s, why) {
+  if (BARE) return;
   const p = s.p;
   if (!D) return enote('Still connecting to TruthLens…');
   if (!allowed()) return enote('TruthLens is not allowed to read ' + cur + '-style in this browser. Allow it in TruthLens → Settings → Websites.');

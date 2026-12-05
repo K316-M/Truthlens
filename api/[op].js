@@ -1,5 +1,5 @@
 // Vercel Function: /api/state, /api/check, /api/open, /api/settings, /api/advance, /api/report, /api/reset
-import { handle } from '../lib/api.js';
+import { handle } from '../backend/api.js';
 
 export default async function (req, res) {
   const { op, ...query } = req.query || {};

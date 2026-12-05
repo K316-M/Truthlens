@@ -6,7 +6,7 @@
 //   POST /api/advance   app page: simulate the next re-check of a claim
 //   POST /api/report    app page: "wrong match" report
 //   POST /api/reset     either page: wipe the room
-import { C, DEF_CFG, APPS, PATHS, SRCN, MEDIA, SIGNALS, CHECK_MS, notifText, verdict, allowedTrigger, STEPS } from './logic.js';
+import { C, DEF_CFG, APPS, PATHS, SRCN, MEDIA, SIGNALS, CHECK_MS, notifText, verdict, allowedTrigger, STEPS } from '../frontend/lib/logic.js';
 import * as db from './store.js';
 
 const MAX_EVENTS = 60, MAX_RECS = 60, PRESENCE_S = 8;

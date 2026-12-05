@@ -1,144 +1,81 @@
 # TruthLens
 
-An AI assistant that works behind your social media (Instagram, Facebook) and compares the news you read with what 3 Malaysian news outlets of your choice report about the same topic. It compares, it does not judge: it shows what each source says side by side, and “not found” never means “false”.
+TruthLens works behind Facebook and Instagram. When you stop on a post that looks like news, it compares the post with what 3 news outlets of your choice report and sends you a notification. It compares; it does not judge. “Not found” never means “false”.
 
-This repository is a **working prototype**: three web pages linked through a small server, deployable to Vercel with an Upstash Redis database. Check results are prepared fixtures for now; the AI and the news feeds are not connected yet (see “AI & data” in the app for the intended design).
+This repository is the **clickable web version**: a simulated computer and phone with Facebook-style and Instagram-style sites, plus TruthLens itself. Live at https://truthlens-vert-seven.vercel.app
 
-## The three pages
+## Folders
 
-Three separate pages, each usable on its own (there is no index page):
-
-| URL | What it is |
+| Folder | What it is |
 |---|---|
-| `/desktop?room=main` (also `/`) | A simulated computer: browser with FB-style / IG-style sites, TruthLens in the tray |
-| `/social?room=main` | A simulated phone running the IG-style / FB-style apps |
-| `/app?room=main` | A simulated phone running the TruthLens app |
+| `frontend/` | Everything the browser loads: `desktop.html`, `social.html` (phone: social apps), `app.html` (phone: TruthLens app), and `lib/` (shared page code, the posts, how they look) |
+| `backend/` | Server code: `api.js` (all API logic), `store.js` (Upstash Redis, or memory when run locally), `dev-server.js` (local server) |
+| `api/` | Vercel's entry point, which only forwards to `backend/api.js` |
 
-Each page links to the other two (phone: home screen card; desktop: ⌃ → ◈ menu) and can switch rooms there.
+The pages never talk to each other directly: every check, setting and notification goes through the backend, so a check done on the computer also appears in the phone's TruthLens app.
 
-The pages never talk to each other directly. Every message goes to the server first:
+> **AI checking:** the checks are being moved to a real AI backend, which will read each post and compare it with a test news library in real time. Until it is connected, results come from the rules and data in `frontend/lib/logic.js`.
 
-```
-social.html ──POST /api/check──▶  server  ◀──GET /api/state (every 1 s)── app.html
-social.html ◀──GET /api/state───  (Redis) ◀──POST /api/settings|advance|report── app.html
-social.html ──POST /api/open───▶          ──"open" event──▶ app.html opens the details
-```
+## Try it
 
-All check results are still **fixtures** (`lib/logic.js`). No AI, news site or fact-check API is called. The pages themselves carry no "demo" or "fictional" labels, so keep this README with the code.
-
-The news covers different sizes: national (petrol rumour, interest rate, east-coast flood alert), regional (factory fire, school closures for haze, festive tolls), and small local items (a crocodile in a Kuching drain, a night market changing its day). The news sources are **parody names** loosely inspired by Malaysian outlets (月洲日报 Moon Chew Daily, The Comet, Bernasi, MalaysiaNanti, Free Malaysia Tomorrow, Berita Bulanan, 光滑日报 Smooth Daily, Old Straits Times). Each fixture has one answer per source, so the 3 sources a user picks change the result. Pages, people, events and numbers in the posts are invented; link domains end in `.example`.
-
-## Files
-
-| File | Purpose |
+| Page | URL |
 |---|---|
-| `social.html` | Page 1: simulated IG/FB feed, focus and dwell engine, ◈ button, notifications |
-| `app.html` | Page 2: Alerts, details, Settings (incl. app permissions), AI & data. `?shell=desktop` drops the phone and shows list + details side by side |
-| `desktop.html` | Page 3: simulated computer. Browser with FB-style / IG-style desktop sites, taskbar, ◈ TruthLens in the tray overflow, notifications, a TruthLens window (hosts `app.html?shell=desktop`) |
-| `lib/posts.js` | The fictional posts, short videos (reels) and stories, shared by the phone and desktop pages |
-| `lib/media.js` | How they look: headline graphics, link previews, the simulated video player, the story viewer |
-| `lib/logic.js` | Shared by the server and the pages: fixtures, verdict rules, check timing |
-| `lib/client.js` | Browser helper: POST, polling, server clock, event dedupe |
-| `lib/shell.js` | The simulated phone around both pages: status bar, home indicator, home screen |
-| `lib/api.js` | All API logic |
-| `lib/store.js` | Storage: Upstash Redis (REST) if configured, otherwise in-process memory |
-| `api/[op].js` | Vercel Function entry point |
-| `server.js` | Local server, no dependencies |
+| Computer (opens full screen) | `/desktop` (also `/`) |
+| Phone: social apps | `/social` |
+| Phone: TruthLens app | `/app` |
 
-## Using the simulated phone
+Add `?room=yourname` to any of them to get your own room. Pages in the same room share results; the default room `main` is shared by everyone who opens the link. Click the page once so notification sounds can play.
 
-Each page shows nothing but a phone. On a real phone or a narrow window, the screen fills the viewport and keeps a 10px strip on each side.
+**Computer (`/desktop`)**
+- It opens **full screen**, like pressing F11 in a browser. Move the mouse to the **top edge** for the tabs (Facebook-style / Instagram-style) and the address bar. Move it to the **bottom edge** for the taskbar. **Esc** or the **⛶** button in the address bar switches between full screen and a window.
+- Checks start in three ways. You can stay on a news post until you have had time to read it. You can press **◈ Check** on a post (it appears only on news). Or you can press **Share**. Reels and stories (▶ in the top bar, the story cards) are checked too.
+- Results arrive as notifications at the bottom right. Click **View details** to open the TruthLens window. Swipe or ✕ to dismiss.
+- Taskbar → **⌃** → **◈** opens the TruthLens menu: open TruthLens, notifications, settings, room, links to the phone pages.
 
-- **Side keys** (IG / FB on the right edge of the phone): switch between the two look-alike social apps. On the app page, they open the social page on that app.
+**Phone (`/social`, `/app`)**
+- The bar at the bottom opens the home screen. From there you can reach the IG-style, FB-style and TruthLens apps, the room and the "Show scenario hints" switch. The side keys switch between IG and FB.
+- **◈ Check** floats over the app while a news post is in focus. Results arrive as notifications; tap one to open it in TruthLens.
+- The phone and the computer each have **their own settings**: sites/apps allowed, 3 sources, threshold, notifications.
 
-- **Home indicator** (the bar at the bottom): tap it to open the home screen. The home screen has the app icons (IG-style, FB-style, TruthLens) and a "TruthLens" card. The card shows the room, the connection status, a link to the other page for another device, a "Show scenario hints" switch and a Reset button.
-- **Feed vs Reels**: use ⌂ / ▶ in the IG-style bottom bar, or 🏠 / ▶ in the FB-style top tabs. `?view=reels` opens Reels directly.
-- **Stories**: tap a story at the top of the feed. Stories move on by themselves after 5 s; tap left/right to skip, hold to pause.
-- **Scenario hints** (scenario tags, reading timer, "skipped on-device" banners) are off by default, for a clean look. Turn them on on the home screen (phone) or in the ◈ tray menu (desktop) when presenting.
-- Tapping a notification when no app page is open in the room switches this phone to the TruthLens app, like a real notification.
-- `?app=Facebook` opens the social page on the FB-style app.
+## Using the site to test a real browser extension
 
-## What gets checked, and when
+`/desktop?tl=off` is a **plain test site**: the same Facebook-style and Instagram-style feeds, with the built-in TruthLens switched off. No ◈ buttons, no automatic checks, no notifications, and nothing marks which posts are news. Use it to try a real TruthLens extension on posts that always look the same, before trying it on facebook.com.
 
-| Item | Read on the device (names only are sent) | Checked automatically when |
+1. In the extension's `manifest.json`, add the site to `content_scripts.matches`, e.g. `"https://truthlens-vert-seven.vercel.app/*"` and `"http://localhost:3000/*"`.
+2. Chrome or Edge → `chrome://extensions` → **Developer mode** → **Load unpacked** → the extension folder.
+3. Open `https://truthlens-vert-seven.vercel.app/desktop?tl=off`. Your extension should find the news posts and skip the rest. Check with the ad (“赞助内容”), the food post and the personal post.
+
+What the extension will find in the page:
+
+| Item | Selector | Text to read |
 |---|---|---|
-| Feed post | post text, text in the picture (OCR) | you stay on it long enough to read it |
-| Reel (short video) | caption, text on the video (OCR), what is said (speech-to-text) | you have watched half of it |
-| Story | text on the story (OCR) | it has been on screen 3.5 s (it moves on by itself, so the result comes as a notification) |
+| Feed post (both sites) | `article.post[data-id]` | FB-style: `.txt`; IG-style: `.cap` |
+| Headline picture in a post | `.ngh` (headline), `.ngt` (label) | the text drawn on the picture |
+| Link preview | `.lmeta` | title and site |
+| Reel | `article.post.reel` | caption `.rcap`, on-screen text `.vocr`, subtitles `.vsub` |
+| Sponsored post | the post's header contains `赞助内容` | should be skipped |
 
-Share and ◈ Check check right away. **◈ Check only appears on items recognised as news** (phone: the floating button shows only while a news item is in focus; desktop: the button is only on news posts). Comment buttons do nothing. **Results are never shown inside the social apps**: they arrive as TruthLens notifications, with a short chime (the browser allows sound only after you have clicked the page once). Swipe a notification sideways (or up) to dismiss it; tap it to open TruthLens. Non-news items (friends, food, ads) are skipped on the device and nothing is sent. Same claim in another format or language → answered from cache. The OCR and speech-to-text are simulated: the subtitles and on-screen text are part of the fixture.
-
-## Using the simulated desktop (`/desktop?room=...`)
-
-- Browser tabs switch between the FB-style and IG-style sites. Their layouts follow the real desktop sites but use emoji, gradients and fictional people only.
-- A news post is checked when you stay on it (the post under the mouse, or the one filling most of the window), when you press its **◈ Check** button, or when you press share.
-- **Reels**: ▶ in the FB-style top bar, the Reels row in the FB feed, or Reels in the IG-style left menu. Click the video to pause.
-- **Stories**: click a story card (FB) or circle (IG).
-- When a result is ready, a notification appears at the bottom right. **View details** opens the TruthLens window, which you can drag by its title bar.
-- **⌃** in the taskbar opens the hidden tray icons. Click **◈** to open the TruthLens menu: status, latest result, Open, notifications on/off, scenario hints, and Websites & settings.
-- Desktop checks are sent with `device: "desktop"` and use browser-extension rules. They appear in the same room as the phone, so a check done on the computer also shows up in the phone's TruthLens Alerts, but the notification only appears on the computer.
-
-## Phone and computer have separate settings
-
-| | Phone (`/app`) | Computer (TruthLens window) |
-|---|---|---|
-| What it may read | App permissions (IG-style / FB-style apps) | Websites in this browser |
-| Device-only | How to reach posts (floating button / mobile browser extension / share only); Read short videos and stories | Show ◈ Check on news posts |
-| Defaults | Sources: Moon Chew, The Comet, Bernasi · 240 wpm | Sources: The Comet, MalaysiaNanti, Smooth Daily · 300 wpm |
-| Shared | Alerts (results from both devices, each judged with the settings of the device that checked it) | |
-
-Because the default sources differ, the same claim can give a different result on each device (e.g. the toll reel).
-
-## API
-
-All POST bodies are JSON and include `room`.
-
-| Endpoint | Sent by | Body | Effect |
-|---|---|---|---|
-| `GET /api/state?room=&who=&dev=&since=` | all | — | `cfg` (this device's settings), `cfgs` (both), records, and events due since `since` for this device; marks the caller online for 8 s |
-| `POST /api/check` | social, desktop | `claim_text, language, app, device, media (post/reel/story), signals, post_ref, trigger, claim_key` | Queues a check: one at a time, joins a pending check of the same claim, or answers instantly from cache |
-| `POST /api/open` | social | `rec` | Tells the app page to open that result |
-| `POST /api/settings` | app | `dev`, `cfg` (partial) | Changes one device's settings only. Validated server-side; exactly 3 sources required |
-| `POST /api/advance` | app | `claim` | Next simulated re-check; only the last one notifies |
-| `POST /api/report` | app | `rec` | Stores a "wrong match" report |
-| `POST /api/reset` | app | — | Wipes the room; every open page reloads |
-
-The server never runs timers. A check stores `startAt` and `doneAt`, and pages compute progress from the server clock. The "result" notification is saved with `at = doneAt` and only handed out once that time has passed. This works on serverless platforms.
-
-Writes use compare-and-set (a Lua script in Redis), so if both pages POST at the same moment, neither overwrites the other.
-
-**Rooms:** `?room=xxx` keeps teams or demos apart. The default is `main`.
+The page scrolls inside `#page`, not the window. Tabs, Reels and stories are switched in the page itself (no page reload), so watch the page for changes (for example with a `MutationObserver`).
 
 ## Run locally
 
-Requires Node.js 18 or later (https://nodejs.org).
+Requires Node.js 18 or later.
 
 ```
-cd truthlens-web
-node server.js
+npm run dev
 ```
 
-Open http://localhost:3000. After you change or add files, stop the server (Ctrl+C) and start it again. Without Redis, data is kept in memory and lost when the server restarts. That is fine for local use.
+Open http://localhost:3000. Without a database the data is kept in memory, which is fine on one computer. To test with a phone on the same Wi-Fi, open `http://<computer IP>:3000/social?room=x`.
 
-To test with two phones on the same Wi-Fi, open `http://<your computer's IP>:3000/social?room=main` on one and `.../app?room=main` on the other. The Windows firewall may ask for permission.
+## Deploy (Vercel)
 
-## Deploy to Vercel with a database
+1. Import the repository into Vercel (Framework Preset: Other, no build command). `vercel.json` already serves `frontend/` and runs `api/` as functions in Singapore.
+2. Storage → **Upstash for Redis** → connect it to the project. Without it, the pages cannot see each other on Vercel.
+3. Redeploy. The TruthLens menu (computer) or home screen (phone) should not say “memory store”.
 
-1. The project files sit at the root of this repo, so no Root Directory setting is needed.
-2. Vercel → **Add New → Project** → import the repo. Framework Preset: **Other**. Leave the Build Command empty.
-3. In the project → **Storage** → **Create Database** → **Upstash for Redis** (from the Marketplace, free plan) → connect it to this project. Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
-   - Alternatively, create a database on upstash.com and add `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` yourself under Settings → Environment Variables.
-4. **Redeploy** so the new environment variables take effect.
-5. Open `https://<project>.vercel.app/desktop`, `/social` and `/app`. The connection status (phone: home screen card; desktop: ⌃ → ◈ menu) should **not** say "memory store".
+## Limits
 
-One Vercel project serves all three pages and the API. Splitting the pages into separate projects would need one shared API URL and CORS, which this demo doesn't do.
-
-> Without a database, Vercel falls back to memory. Each function instance then has its own memory, so the two pages may not see each other. A database is required on Vercel.
-
-**Quota:** each open page polls once per second (every 5 s when the tab is hidden), and each poll costs 2 Redis commands. Two pages open for an hour use about 14,000 commands. Check Upstash's current free quota and close unused tabs after the demo.
-
-## Known limits
-
-- Updates arrive by polling, with about 1 s delay. WebSockets/SSE would need a separate realtime service, which is overkill for this demo.
-- Anyone with the link and room code can read and change that room. There are no accounts. Don't put real personal data in it.
-- Rooms expire 7 days after their last write.
+- Updates arrive by polling about once a second.
+- There are no accounts: anyone with the link and room code can see and reset that room. Do not enter personal data.
+- Rooms are deleted 7 days after their last change.
+- On the phone, reading text in videos and stories (OCR, speech-to-text) is simulated.
