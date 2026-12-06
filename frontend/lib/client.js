@@ -11,7 +11,26 @@ let off = 0, since = 0, epoch = null, first = true, handlers = null, dev = 'phon
 const seen = new Set();
 export const now = () => Date.now() + off; // server clock
 
+// A deployed back end without a database (store "memory") runs as many separate copies that each keep their own rooms,
+// so a check made on one copy is missing on the next. Say so on the page instead of failing quietly.
+const LOCAL = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+let warned = '';
+function setupWarning(j) {
+  if (window !== top) return; // the TruthLens window inside the desktop page: the page itself shows it
+  const msg = [!LOCAL && j.store === 'memory' && 'The server has no database (Upstash Redis), so checks can disappear and pages cannot see each other.',
+    j.ai === false && 'No AI key is set on the server, so every check ends with “Could not check right now”.'].filter(Boolean).join(' ');
+  if (msg === warned) return;
+  warned = msg;
+  let b = document.getElementById('tl-setup-warn');
+  if (!msg) { b && b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'tl-setup-warn'; b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483647;max-width:min(680px,94vw);padding:8px 12px;border-radius:8px;background:#fff4e5;color:#663c00;border:1px solid #f0b35b;font:13px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px #0003';
+    document.body.appendChild(b); }
+  b.textContent = '⚠ Setup: ' + msg;
+}
+
 function apply(j) {
+  setupWarning(j);
   off = j.now - Date.now();
   if (epoch && j.epoch !== epoch) { location.reload(); return; } // room was reset elsewhere
   epoch = j.epoch;
