@@ -47,7 +47,7 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .dot,body:not(.hin
 .fb-in{display:none;position:absolute;left:0;right:0;bottom:0;background:#000;padding:10px 10px 28px;gap:8px;align-items:center;z-index:5;color:#fff}.fb-in span{background:#333;border-radius:20px;padding:8px 14px;flex:1;color:#ccc}[data-skin=fb] #sc.full .fb-in{display:flex}[data-skin=fb] #sc.full{padding-bottom:0}
 .row{display:flex;gap:7px;margin:4px 0;font-size:12.5px}
 .sp{display:inline-block;width:11px;height:11px;border:2px solid #9bb3d6;border-top-color:#2764ce;border-radius:50%;animation:r .8s linear infinite;flex:none;margin-top:4px}@keyframes r{to{transform:rotate(360deg)}}
-#fab{position:absolute;top:42%;right:0;z-index:35;background:#2764cee6;color:#fff;border:0;border-radius:22px 0 0 22px;padding:10px 10px 10px 13px;font-weight:bold;font-size:13px;box-shadow:0 4px 14px #0006}
+#fab.done{background:#137a50e6}#fab{position:absolute;top:42%;right:0;z-index:35;background:#2764cee6;color:#fff;border:0;border-radius:22px 0 0 22px;padding:10px 10px 10px 13px;font-weight:bold;font-size:13px;box-shadow:0 4px 14px #0006}
 #toast,#nt{position:absolute;left:8px;right:8px;border-radius:16px;font-size:13px;z-index:50}
 #toast{bottom:96px;background:#14243bf2;color:#fff;padding:11px 13px}
 #nt{top:38px;background:#f5f7fbf7;color:#17243a;padding:10px 12px;box-shadow:0 6px 24px #0007;cursor:pointer;backdrop-filter:blur(10px)}
@@ -63,7 +63,7 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .dot,body:not(.hin
 </div>
 <script>setTimeout(function(){if(window.__tlReady)return;var d=document.createElement("div");d.setAttribute("role","alert");d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 system-ui,sans-serif";d.textContent="The page script did not load. Running locally? Stop the server (Ctrl+C), run npm run dev again, then reload this page.";document.body.appendChild(d)},4000)</script>
 <script type="module">
-import { APPS, allowedTrigger } from './lib/logic.js';
+import { APPS, allowedTrigger, resultOf } from './lib/logic.js';
 import { now, post, connect, pageUrl, param } from './lib/client.js';
 import { shell } from './lib/shell.js';
 import { posts, reels, stories, signalsOf } from './lib/posts.js';
@@ -163,6 +163,9 @@ function sync() {
 function fab() {
   const s = viewer ? states.get(viewer.story().id) : focusOf(true).s;
   $('fab').hidden = !(appOn() && path() !== 'share' && !atHome() && s && s.p.news && vidOk(s));
+  const r = s && recOf(s.p), v = r && resultOf(r, now()), ok = !!(v && !v.error); // "✓ Checked" = finished; the result itself is in TruthLens
+  const t = ok ? '✓ Checked' : v ? '! Not checked' : r ? '◈ Checking…' : '◈ Check';
+  if ($('fab').textContent !== t) { $('fab').textContent = t; $('fab').classList.toggle('done', ok); }
 }
 function fit() { $('sc').style.setProperty('--ph', $('sc').clientHeight + 'px'); }
 function postHTML(p, app) {
@@ -223,6 +226,8 @@ function openStory(i) {
 let lastMove = 0; $('sc').addEventListener('scroll', () => { lastMove = performance.now(); }); const settled = () => performance.now() - lastMove > 450;
 function focusOf(relaxed) { const sr = $('sc').getBoundingClientRect(), H = sr.height; let b = null, bu = 0, bd = 1e9; for (const s of states.values()) { if (!s.a) continue; const r = s.a.getBoundingClientRect(), vis = Math.max(0, Math.min(r.bottom, sr.bottom) - Math.max(r.top, sr.top)), u = vis / H, own = vis / r.height, d = Math.abs((r.top + r.bottom) / 2 - (sr.top + sr.bottom) / 2); if (!relaxed && !(u >= .55 || (own >= .9 && u >= .35))) continue; if (u > bu + .01 || (Math.abs(u - bu) <= .01 && d < bd)) { b = s; bu = u; bd = d; } } return { s: b, u: bu }; }
 $('fab').onclick = () => {
+  const cur = viewer ? states.get(viewer.story().id) : focusOf(true).s, r = cur && recOf(cur.p);
+  if (r && resultOf(r, now())) return tapOpen(r.id); // already checked: open the result
   if (viewer) return trigger(states.get(viewer.story().id), 'P1 · Floating button');
   const f = focusOf(true); if (f.s) trigger(f.s, 'P1 · Floating button'); else note('Scroll to a post first.');
 };

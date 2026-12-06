@@ -7,6 +7,7 @@ import { join, normalize, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from './api.js';
 import { kind } from './store.js';
+import { handleV1, CORS } from './live/handler.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'frontend'), PORT = +process.env.PORT || 3000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
@@ -14,7 +15,14 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const isPublic = p => /^\/[a-z-]+\.html$/.test(p) || /^\/lib\/[a-z-]+\.js$/.test(p) || /^\/img\/[a-z-]+\.jpg$/.test(p);
 
 http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://x'), m = u.pathname.match(/^\/api\/([a-z]+)$/);
+  const u = new URL(req.url, 'http://x'), m = u.pathname.match(/^\/api\/([a-z]+)$/), v1 = u.pathname.match(/^\/api\/v1\/([a-z]+)$/);
+  if (v1) { // the browser extension's API (real news feeds)
+    let body = '';
+    for await (const c of req) { body += c; if (body.length > 1e5) break; }
+    const out = await handleV1({ method: req.method, op: v1[1], body, ip: req.socket.remoteAddress || '' });
+    res.writeHead(out.status, { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(out.body === null ? '' : JSON.stringify(out.body));
+  }
   if (m) {
     let body = '';
     for await (const c of req) { body += c; if (body.length > 1e5) break; }

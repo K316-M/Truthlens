@@ -36,7 +36,7 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 .tlres.good{border-left-color:#137a50}.tlres.warn{border-left-color:#c27100}.tlres.bad{border-left-color:#b3261e}.tlres b{flex:1}.tlres button{color:#2659c9;font-weight:600;white-space:nowrap}
 /* ◈ Check: the extension's own button, on every post while TruthLens may read this site */
 .tlchk{position:absolute;top:14px;right:84px;z-index:4;background:#e8effc;color:#2659c9;border:1px solid #c5d5f3;border-radius:14px;padding:3px 10px;font-size:12.5px;font-weight:700;display:none}
-.tlchk:hover{background:#2659c9;color:#fff}#page.allowed.btn .news .tlchk{display:block}
+.tlchk:hover{background:#2659c9;color:#fff}.tlchk.done{background:#e3f4ec;color:#137a50;border-color:#a8dcc3}.tlchk.done:hover{background:#137a50;color:#fff}#page.allowed.btn .news .tlchk{display:block}
 /* TruthLens may not read this site → nothing of TruthLens shows on it */
 #page:not(.allowed) .tg,#page:not(.allowed) .tlres,#page:not(.allowed) .timer,#page:not(.allowed) .fill{display:none!important}
 .sp{width:13px;height:13px;border:2px solid #b8c8e4;border-top-color:#2659c9;border-radius:50%;animation:r .8s linear infinite;flex:none}@keyframes r{to{transform:rotate(360deg)}}
@@ -78,7 +78,7 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 .rbox{position:relative;height:max(380px,calc(100vh - 230px));aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#000}
 .rbox .rhd{position:absolute;left:14px;right:14px;bottom:16px;z-index:3;color:#fff;font-size:14px;text-shadow:0 1px 4px #000b;pointer-events:none}.rbox .who{display:flex;align-items:center;gap:8px}.rbox .who .av{width:32px;height:32px;font-size:13px}.rbox .who i{font-style:normal;border:1px solid #fffc;border-radius:8px;padding:1px 10px;font-size:12.5px}
 .rbox .rcap{margin-top:6px}.rbox .aud{font-size:12px;opacity:.9;margin-top:4px}.rbox .timer{color:#fff}
-.rbox .tlres{position:absolute;left:10px;right:10px;top:36px;margin:0;z-index:5}.rbox .tlchk{top:48px;right:10px;background:#14243bd9;color:#fff;border-color:#ffffff55}.rbox .fill{border-radius:10px 0 0 0}
+.rbox .tlres{position:absolute;left:10px;right:10px;top:36px;margin:0;z-index:5}.rbox .tlchk{top:48px;right:10px;background:#14243bd9;color:#fff;border-color:#ffffff55}.rbox .tlchk.done{background:#137a50e6}.rbox .fill{border-radius:10px 0 0 0}
 .racts{display:flex;flex-direction:column;gap:16px;padding-bottom:10px}.racts button,.racts span{display:flex;flex-direction:column;align-items:center;font-size:24px;color:#050505}.racts small{font-size:12px}.rv.dark .racts button,.rv.dark .racts span{color:#e4e6eb}
 #browser>.stv{top:80px;--svh:94%;--svr:10px;background:#1a1a1af2}
 .svchip .sp{border-color:#ffffff55;border-top-color:#fff}
@@ -314,7 +314,15 @@ function mount(scrollTo) {
 function sync() {
   $('url').textContent = cur.toLowerCase() + '-style.example' + (view === 'reels' ? '/reels' : '');
   $('page').classList.toggle('allowed', allowed()); $('page').classList.toggle('btn', btnOn());
-  menu();
+  menu(); chkLabels();
+}
+// "✓ Checked" only says the check finished; the result itself (which may be "Not found") is in TruthLens.
+function chkLabels() {
+  for (const b of document.querySelectorAll('#page article.post[data-id] .tlchk')) {
+    const r = recOf({ id: b.closest('article').dataset.id }), v = r && resultOf(r, now()), ok = !!(v && !v.error);
+    const t = ok ? '✓ Checked' : v ? '! Not checked' : r ? '◈ Checking…' : '◈ Check';
+    if (b.textContent !== t) { b.textContent = t; b.classList.toggle('done', ok); b.title = v ? 'Click to see the result in TruthLens' : ''; }
+  }
 }
 
 const setView = (v, at) => { if (viewer) viewer.close(); view = v; sync(); mount(at); };
@@ -346,7 +354,7 @@ $('page').addEventListener('click', e => {
   const a = e.target.closest('article.post'); if (!a) return;
   const s = states.get(a.dataset.id), b = e.target.closest('button');
   if (!b) { if (s.kind === 'reel' && e.target.closest('.vid')) { s.paused = !s.paused; vidTick(a, s.p, s.t, false); } return; }
-  if (b.dataset.check !== undefined) trigger(s, 'P1 · Check button');
+  if (b.dataset.check !== undefined) { const r = recOf(s.p); if (r && resultOf(r, now())) openTL(r.id); else trigger(s, 'P1 · Check button'); }
   else if (b.dataset.act === 'share') trigger(s, 'P0 · Share');
 });
 $('page').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.view) setView(e.target.dataset.view); });

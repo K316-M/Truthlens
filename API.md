@@ -122,3 +122,34 @@ Every POST answer is the snapshot plus `result` (whatever that operation returns
 ## Test news library
 
 The posts in the demo are invented, so comparing them with real news would mostly give "not found". Each check therefore sends Gemini the post plus the articles of the user's 3 outlets from `backend/news-library.js`: invented articles (title, short summary, time) for the 8 parody outlets, including stories that no post is about. The AI is never told which post an article goes with.
+
+## The extension's API (`/api/v1/*`, real news)
+
+Used by the browser extension (`extension/`), handled by `backend/live/handler.js`. No rooms: the extension keeps its results in the browser. CORS is open so the extension can call it.
+
+| Endpoint | Request | Answer |
+|---|---|---|
+| `GET /api/v1/health` | – | `{ ok, version, ai, provider, model, note, store }` (`note`: the free-tier data notice) |
+| `GET /api/v1/sources` | – | `{ sources: [{ id, name, lang, kind, site }], default }`: the 10 outlets |
+| `POST /api/v1/check` | `{ text, lang, sources: [3 outlet ids], threshold, client }` | The result below. `429` when over the hourly limit |
+
+`client` is a random id made by the extension, used only for rate limits.
+
+```json
+{
+  "status": "Found in 2 of 3 sources", "tone": "warn", "text": "…",
+  "mode": "ai", "claim": "…", "claim_en": "…", "threshold": 0.8, "sel": ["bernama", "fmt", "bharian"],
+  "sources": [
+    { "id": "bernama", "name": "Bernama", "site": "https://www.bernama.com", "state": "ok", "confidence": 0.92,
+      "says": "…", "difference": "", "title": "…", "link": "https://www.bernama.com/…", "published": 1796… },
+    { "id": "fmt", "name": "Free Malaysia Today", "state": "none" },
+    { "id": "bharian", "name": "Berita Harian", "state": "down", "note": "Feed could not be read" }
+  ],
+  "notes": [], "checked_at": 1796…, "cached": false
+}
+```
+
+- `state`: `ok`, `diff`, `low`, `none` as above, plus `down` (the outlet's feed could not be read; not counted as “not found”).
+- `link`: the outlet's own article. The extension shows it as “Open the article on …”.
+- `mode: "keyword"`: no AI was used (no key, AI error, or daily limit). Matches are then only “possible”, never “consistent”.
+- Extra statuses: `No news claim found` (`not_news: true`), `Sources unavailable right now` (no feed could be read).

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=.env backend/dev-server.js",
-    "gemini-test": "node --env-file-if-exists=.env scripts/gemini-test.js"
+    "gemini-test": "node --env-file-if-exists=.env scripts/gemini-test.js",
+    "test": "node --test test/"
   },
   "engines": {
     "node": ">=22"

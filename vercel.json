@@ -12,7 +12,7 @@
     "sin1"
   ],
   "functions": {
-    "api/*.js": {
+    "api/**/*.js": {
       "maxDuration": 60
     }
   }

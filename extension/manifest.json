@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "TruthLens",
+  "version": "0.2.0",
+  "description": "Compares the news posts you read on Facebook and Instagram with what 3 Malaysian outlets of your choice report.",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "TruthLens", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "options_page": "options.html",
+  "permissions": ["storage", "notifications", "contextMenus"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*", "https://m.facebook.com/*", "https://www.instagram.com/*", "https://truthlens-vert-seven.vercel.app/desktop*", "http://localhost:3000/desktop*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
