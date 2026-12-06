@@ -1,12 +1,12 @@
-// Runs on facebook.com, instagram.com and the TruthLens demo site's plain test page (/desktop?tl=off).
+// Runs on facebook.com, instagram.com and the Truthlens demo site's plain test page (/desktop?tl=off).
 // Everything here stays on this computer:
 // it finds posts, decides on the device whether a post looks like news, and only then
-// passes that post's text to the TruthLens service worker. Results come back as notifications,
+// passes that post's text to the Truthlens service worker. Results come back as notifications,
 // never inside the page.
 (() => {
   if (window.__truthlens) return; window.__truthlens = true;
   const DEMO = /^(truthlens-vert-seven\.vercel\.app|localhost|127\.0\.0\.1)$/.test(location.hostname);
-  // On the demo site, only the plain test page: elsewhere the demo's own built-in TruthLens is on, and a post would be checked twice.
+  // On the demo site, only the plain test page: elsewhere the demo's own built-in Truthlens is on, and a post would be checked twice.
   if (DEMO && new URLSearchParams(location.search).get('tl') !== 'off') return;
   const SITE = DEMO ? 'demo' : /(^|\.)instagram\.com$/.test(location.hostname) ? 'instagram' : 'facebook';
   const DEF = { sites: { facebook: true, instagram: true, demo: true }, auto: true, btn: true, speed: 240, consent: false };
@@ -112,7 +112,7 @@ button.done{background:#e3f4ec;color:#137a50;border-color:#a8dcc3}button.done:ho
     if (error) { s.done = null; s.btn.disabled = false; s.btn.className = ''; s.btn.textContent = '◈ Try again'; s.btn.title = 'The check did not finish: ' + error; return; }
     // "✓ Checked" says only that the check is done; what the sources say (which may be "Not found") is in the result.
     s.done = id; s.btn.disabled = false; s.btn.className = 'done'; s.btn.textContent = '✓ Checked';
-    s.btn.title = 'TruthLens: ' + label + ' — click to see what your sources say';
+    s.btn.title = 'Truthlens: ' + label + ' — click to see what your sources say';
   }
   chrome.runtime.onMessage.addListener(m => {
     if (m?.type !== 'result') return;
@@ -123,7 +123,7 @@ button.done{background:#e3f4ec;color:#137a50;border-color:#a8dcc3}button.done:ho
   async function send(el, s, trigger, b) {
     if (!on()) return;
     if (!S.consent) { // nothing leaves this computer until the user has read what is sent and pressed Start
-      if (trigger !== 'auto') { toast('TruthLens is not started yet. Opening its settings: read what is sent, then press Start.'); chrome.runtime.sendMessage({ type: 'setup' }); }
+      if (trigger !== 'auto') { toast('Truthlens is not started yet. Opening its settings: read what is sent, then press Start.'); chrome.runtime.sendMessage({ type: 'setup' }); }
       return;
     }
     s.text = textOf(el) || s.text; // pick up "See more" text
@@ -132,10 +132,10 @@ button.done{background:#e3f4ec;color:#137a50;border-color:#a8dcc3}button.done:ho
     const token = crypto.randomUUID(); byToken.set(token, s);
     let r;
     try { r = await chrome.runtime.sendMessage({ type: 'check', text: s.text, lang: guessLang(s.text), site: SITE, trigger, token }); }
-    catch { return toast('TruthLens was updated or restarted. Reload this page to keep checking.'); }
+    catch { return toast('Truthlens was updated or restarted. Reload this page to keep checking.'); }
     if (r?.state === 'done') markDone(s, r.id, r.label);
     else if (s.btn) { s.btn.textContent = '◈ Checking…'; s.btn.disabled = true; }
-    if (trigger !== 'auto') toast(r?.state === 'done' ? 'Checked earlier — the result is shown again as a notification.' : r?.state === 'queued' ? '◈ Queued. TruthLens checks one post at a time.' : '◈ Sent to TruthLens. The result will arrive as a notification.');
+    if (trigger !== 'auto') toast(r?.state === 'done' ? 'Checked earlier — the result is shown again as a notification.' : r?.state === 'queued' ? '◈ Queued. Truthlens checks one post at a time.' : '◈ Sent to Truthlens. The result will arrive as a notification.');
   }
 
   let toastHost, toastT;

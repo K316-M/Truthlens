@@ -17,7 +17,7 @@ const gemini = () => client || (client = new GoogleGenAI({
   ...(process.env.GEMINI_BASE_URL ? { httpOptions: { baseUrl: process.env.GEMINI_BASE_URL } } : {}),
 }));
 
-const SYSTEM = `You are the comparison step of TruthLens, an app that compares news posts on social media with what news outlets report.
+const SYSTEM = `You are the comparison step of Truthlens, an app that compares news posts on social media with what news outlets report.
 You do NOT decide whether a post is true or false. You only say what each outlet reports about the same event.
 
 You get one social media post and, for each of 3 news outlets (numbered 0, 1, 2), its recent articles.

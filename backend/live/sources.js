@@ -1,4 +1,4 @@
-// Malaysian outlets whose public RSS feeds TruthLens reads. Only headline, short summary, time and link are used:
+// Malaysian outlets whose public RSS feeds Truthlens reads. Only headline, short summary, time and link are used:
 // no full articles are stored, and every result links back to the outlet.
 // Before a public launch, confirm each publisher's feed terms (see README → "News data").
 // No Chinese-language outlet yet: their feeds were not reachable without a partnership.

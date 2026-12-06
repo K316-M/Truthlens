@@ -15,7 +15,7 @@ export function pickSources(ids) {
 // states: one of ok | diff | low | none | down per outlet.
 export function verdict(states, { diffType = '', mode = 'ai' } = {}) {
   const n = x => states.filter(y => y === x).length;
-  if (n('down') === states.length) return { status: 'Sources unavailable right now', tone: 'mut', text: 'TruthLens could not read any of your 3 outlets. Nothing was compared — try again in a few minutes.' };
+  if (n('down') === states.length) return { status: 'Sources unavailable right now', tone: 'mut', text: 'Truthlens could not read any of your 3 outlets. Nothing was compared — try again in a few minutes.' };
   if (n('none') + n('down') === states.length) return { status: 'Not found in any of the 3 sources yet', tone: 'warn', text: 'No similar report found. This does NOT mean the claim is false — it may be too new, too local, or simply unreported.' + (n('down') ? ' One outlet could not be read.' : '') };
   if (n('diff')) return { status: 'Sources disagree on details', tone: 'warn', text: (diffType ? 'Difference type: ' + diffType + '. ' : '') + 'The event is reported, but details differ and may still be updating — each source is shown instead of picking a winner.' };
   if (n('ok') === states.length) return { status: 'Consistent across 3 sources', tone: 'good', text: 'All 3 sources report the same core facts as this claim.' };
@@ -23,7 +23,7 @@ export function verdict(states, { diffType = '', mode = 'ai' } = {}) {
   return {
     status: n('low') ? 'Possible match — please review' : 'Found in ' + found + ' of 3 sources', tone: 'warn',
     text: mode === 'keyword'
-      ? 'Similar headlines were found by keywords only, so TruthLens cannot say whether the details agree. Open them to compare.'
+      ? 'Similar headlines were found by keywords only, so Truthlens cannot say whether the details agree. Open them to compare.'
       : 'Some matches are below the confidence threshold or missing. We do not call this verified.' + (found < 3 ? ' Small or local stories are often carried by only a few outlets — missing coverage does not make it false.' : ''),
   };
 }
@@ -40,7 +40,7 @@ export async function runCheck({ text, lang, sources, threshold }, deps = {}) {
   if (ai.aiEnabled()) {
     try {
       const x = await ai.extract(text, lang);
-      if (!x.is_news) return { not_news: true, status: 'No news claim found', tone: 'mut', text: 'TruthLens did not find a checkable news claim in this post, so nothing was compared.', mode: 'ai', sources: [], sel, ms: Date.now() - t0 };
+      if (!x.is_news) return { not_news: true, status: 'No news claim found', tone: 'mut', text: 'Truthlens did not find a checkable news claim in this post, so nothing was compared.', mode: 'ai', sources: [], sel, ms: Date.now() - t0 };
       mode = 'ai'; claim = x.claim || text; claimEn = x.claim_en || ''; terms = [claim, claimEn, ...x.search_terms];
     } catch (e) { notes.push('AI unavailable (' + e.message + '); keyword-only comparison.'); }
   }

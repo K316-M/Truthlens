@@ -64,8 +64,8 @@ async function notify(e, again = false) {
   const s = await getSettings();
   if (!s.notify) return;
   const r = e.result || {}, l = look(r);
-  const title = '◈ ' + (r.error ? 'TruthLens could not check this post' : r.status);
-  let body = r.error ? r.error + (/fetch|network/i.test(r.error) ? ' — is the TruthLens server reachable? See Settings.' : '') : r.text || '';
+  const title = '◈ ' + (r.error ? 'Truthlens could not check this post' : r.status);
+  let body = r.error ? r.error + (/fetch|network/i.test(r.error) ? ' — is the Truthlens server reachable? See Settings.' : '') : r.text || '';
   if (body.length > 150) body = body.slice(0, 150).replace(/\s+\S*$/, '') + '…';
   chrome.notifications.create(e.id + (again ? ':' + Date.now() : ''), {
     type: 'basic', iconUrl: 'icons/128.png', title, message: body,
@@ -96,13 +96,13 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
 });
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
-  chrome.contextMenus.create({ id: 'tl-check', title: 'Check with TruthLens', contexts: ['selection'] });
+  chrome.contextMenus.create({ id: 'tl-check', title: 'Check with Truthlens', contexts: ['selection'] });
   if (reason === 'install') chrome.runtime.openOptionsPage();
 });
 chrome.contextMenus.onClicked.addListener(info => {
   const t = (info.selectionText || '').trim();
   if (info.menuItemId !== 'tl-check') return;
   if (t.length >= 12) getSettings().then(s => s.consent ? enqueue({ text: t, lang: '', site: 'selection', trigger: 'selection' }) : chrome.runtime.openOptionsPage());
-  if (t.length < 12) return chrome.notifications.create({ type: 'basic', iconUrl: 'icons/128.png', title: '◈ Select a little more text', message: 'Select the sentence with the news claim, then choose “Check with TruthLens”.' });
+  if (t.length < 12) return chrome.notifications.create({ type: 'basic', iconUrl: 'icons/128.png', title: '◈ Select a little more text', message: 'Select the sentence with the news claim, then choose “Check with Truthlens”.' });
 });
 chrome.runtime.onStartup.addListener(badge);

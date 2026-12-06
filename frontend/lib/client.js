@@ -16,7 +16,7 @@ export const now = () => Date.now() + off; // server clock
 const LOCAL = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 let warned = '';
 function setupWarning(j) {
-  if (window !== top) return; // the TruthLens window inside the desktop page: the page itself shows it
+  if (window !== top) return; // inside a frame: the page around it shows the warning
   const msg = [!LOCAL && j.store === 'memory' && 'The server has no database (Upstash Redis), so checks can disappear and pages cannot see each other.',
     j.ai === false && 'No AI key is set on the server, so every check ends with “Could not check right now”.'].filter(Boolean).join(' ');
   if (msg === warned) return;

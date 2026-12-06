@@ -4,7 +4,7 @@ import { mget, setex } from '../store.js';
 import { parseFeed } from './rss.js';
 import { byId } from './sources.js';
 
-const UA = process.env.TL_USER_AGENT || 'TruthLens/0.1 (news comparison; RSS reader)';
+const UA = process.env.TL_USER_AGENT || 'Truthlens/0.1 (news comparison; RSS reader)';
 const FRESH_MS = 10 * 60e3, KEEP_MS = 7 * 24 * 3600e3, MAX_ITEMS = 400, TIMEOUT_MS = 6000;
 const key = id => 'tl:feed:' + id;
 

@@ -1,6 +1,6 @@
 // Shared by the service worker, popup, options and result pages (ES module).
 
-// Where the TruthLens API runs. Change it in Settings → Advanced, or here before packaging.
+// Where the Truthlens API runs. Change it in Settings → Advanced, or here before packaging.
 export const DEFAULT_BACKEND = 'https://truthlens-vert-seven.vercel.app';
 
 export const DEFAULTS = {
@@ -55,7 +55,7 @@ export function look(res) {
   return { ic: '~', cls: 'warn', label: 'Needs a look' };
 }
 export const STATE = { ok: ['ok', '✓ Reports it'], diff: ['bad', '≠ Reports differently'], low: ['warn', '? Possible match'], none: ['mut', '✗ No report found'], down: ['mut', '! Feed unavailable'] };
-export const SITE_NAME = { facebook: 'Facebook', instagram: 'Instagram', demo: 'TruthLens test site', selection: 'Selected text' };
+export const SITE_NAME = { facebook: 'Facebook', instagram: 'Instagram', demo: 'Truthlens test site', selection: 'Selected text' };
 // "bernama.com" from an article link, for "Open article on …".
 export const domain = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');

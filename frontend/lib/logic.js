@@ -1,4 +1,4 @@
-// Shared by the server (backend/) and all pages (social.html, app.html, desktop.html).
+// Shared by the server (backend/) and the pages (desktop.html, lib/tlapp.js).
 // No results are stored here: every check is done by the AI back end (backend/ai.js) against the test news library.
 
 // News sources: PARODY names, loosely inspired by Malaysian outlets. Fictional — no outlet said any of this.
@@ -15,17 +15,17 @@ export const SRC = [
 ];
 export const SRCN = SRC.map(s => s.name);
 export const APPS = { Instagram: 'ig', Facebook: 'fb' };
-// How TruthLens reaches posts on the PHONE (the computer always uses the browser extension).
+// How Truthlens reaches posts on the PHONE (the computer always uses the browser extension).
 export const PATHS = {
   android: ['Floating button over the apps (Android)', 'A ◈ Check button floats over IG/FB when the post in view looks like news, and news posts you stop on can be checked automatically. Results arrive as notifications. Needs Android’s “display over other apps” and accessibility permissions.'],
   ext: ['Extension in a mobile browser', 'For IG/FB opened in a phone browser that supports extensions: same ◈ Check button and automatic checks, but only on those websites, not in the apps. Results arrive as notifications.'],
-  share: ['Share to TruthLens only (works on iPhone)', 'Nothing runs while you scroll: no ◈ button and no automatic checks. Tap Share → TruthLens on a post; the result arrives as a notification. Most private.'],
+  share: ['Share to Truthlens only (works on iPhone)', 'Nothing runs while you scroll: no ◈ button and no automatic checks. Tap Share → Truthlens on a post; the result arrives as a notification. Most private.'],
 };
 // What a check can be about, and which signals the device may read from it (only the names are sent).
 export const MEDIA = { post: 'post', reel: 'short video', story: 'story' };
 export const SIGNALS = ['post text', 'image text (on-device OCR)', 'caption', 'on-screen text (on-device OCR)', 'speech (on-device transcript)'];
 export const LINKS = [['Ministry of Finance (reference portal)', 'https://www.mof.gov.my/'], ['Bernama (reference portal)', 'https://www.bernama.com/'], ['Sebenarnya.my (reference portal)', 'https://sebenarnya.my/']];
-// Each device has its OWN settings. Phone only: path (how TruthLens reaches the apps), vid (read reels and stories).
+// Each device has its OWN settings. Phone only: path (how Truthlens reaches the apps), vid (read reels and stories).
 // Computer only: btn (show ◈ Check on posts). The computer always works as a browser extension (path 'ext').
 export const DEVS = { phone: 'phone', desktop: 'computer' };
 export const DEF_CFG = {

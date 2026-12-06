@@ -1,3 +1,8 @@
 node_modules/
 .vercel/
 .env*
+
+# Phone pages: kept on this computer only, not part of the published demo
+frontend/social.html
+frontend/app.html
+frontend/lib/shell.js

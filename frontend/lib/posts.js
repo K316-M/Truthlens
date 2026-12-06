@@ -1,4 +1,4 @@
-// Fictional content shared by social.html (phone) and desktop.html.
+// Fictional content shown by desktop.html.
 // news:1 = what the on-device news filter would flag (simulated): only these are sent. The check itself is done by the AI back end.
 // Pages, people, events and numbers are invented. Domains end in .example. Not real news.
 // head = headline graphic (what viral pages post as an image; *word* = highlighted) · link = FB-style link preview

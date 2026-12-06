@@ -15,7 +15,7 @@ button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;paddin
 .chrome{flex:none}
 body.bare .tlchk,body.bare .tlres,body.bare .fill,body.bare .timer,body.bare #extbtn,body.bare #traytl,body.bare #tbtl,body.bare #toasts,body.bare #chevdot{display:none!important}
 /* Full screen (like F11, the default): the browser fills the screen. Mouse to the top edge → tabs and address bar;
-   to the bottom edge → taskbar (TruthLens is in its tray). Esc or ⛶ switches between full screen and the window view. */
+   to the bottom edge → taskbar (Truthlens is in its tray). Esc or ⛶ switches between full screen and the window view. */
 #screen.fs{border:0}
 #screen.fs #browser{inset:0;border-radius:0;box-shadow:none}
 #screen.fs .chrome{position:absolute;left:0;right:0;top:0;z-index:31;transform:translateY(-100%);transition:transform .18s ease-out}
@@ -34,10 +34,10 @@ article.post{position:relative}
 body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{display:none!important}
 .tlres{margin:0 12px 10px;border:1px solid #d5deeb;border-left:4px solid #9fb0c8;background:#f4f7fc;color:#14213a;border-radius:8px;padding:8px 10px;font-size:13px;display:flex;align-items:center;gap:8px}
 .tlres.good{border-left-color:#137a50}.tlres.warn{border-left-color:#c27100}.tlres.bad{border-left-color:#b3261e}.tlres b{flex:1}.tlres button{color:#2659c9;font-weight:600;white-space:nowrap}
-/* ◈ Check: the extension's own button, on every post while TruthLens may read this site */
+/* ◈ Check: the extension's own button, on every post while Truthlens may read this site */
 .tlchk{position:absolute;top:14px;right:84px;z-index:4;background:#e8effc;color:#2659c9;border:1px solid #c5d5f3;border-radius:14px;padding:3px 10px;font-size:12.5px;font-weight:700;display:none}
 .tlchk:hover{background:#2659c9;color:#fff}.tlchk.done{background:#e3f4ec;color:#137a50;border-color:#a8dcc3}.tlchk.done:hover{background:#137a50;color:#fff}#page.allowed.btn .news .tlchk{display:block}
-/* TruthLens may not read this site → nothing of TruthLens shows on it */
+/* Truthlens may not read this site → nothing of Truthlens shows on it */
 #page:not(.allowed) .tg,#page:not(.allowed) .tlres,#page:not(.allowed) .timer,#page:not(.allowed) .fill{display:none!important}
 .sp{width:13px;height:13px;border:2px solid #b8c8e4;border-top-color:#2659c9;border-radius:50%;animation:r .8s linear infinite;flex:none}@keyframes r{to{transform:rotate(360deg)}}
 /* ---------- FB-style desktop ---------- */
@@ -114,38 +114,86 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 .toast .th{display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d2e0}.toast .th .lg{width:18px;height:18px;border-radius:5px;background:#14243b;color:#7fb2ff;display:grid;place-items:center;font-size:11px;font-weight:800}.toast .th .x{margin-left:auto;font-size:14px;padding:0 4px}
 .toast .tt{font-weight:600;font-size:14px;margin:8px 0 2px}.toast .tb{font-size:13px;color:#d7dde8}
 .toast .tbtns{display:flex;gap:8px;margin-top:10px}.toast .tbtns button{flex:1;background:#ffffff1f;border-radius:5px;padding:6px;font-size:13px}.toast .tbtns button.pri{background:#4c8dff}
-/* ---------- TruthLens window ---------- */
+/* ---------- Truthlens window ---------- */
 #tlwin{width:min(880px,calc(100vw - 80px));height:min(620px,calc(100vh - 110px));right:40px;bottom:72px;background:#f3f5f9;z-index:35}
 .tlbar{flex:none;height:36px;background:#14243b;color:#fff;display:flex;align-items:center;padding-left:12px;gap:8px;font-size:13px;cursor:move;user-select:none}.tlbar b{color:#7fb2ff}
 .tlbar small{color:#a9bddb;font-size:10.5px;border:1px solid #a9bddb66;border-radius:5px;padding:0 5px}.tlbar .wc{margin-left:auto;display:flex;height:100%}.tlbar .wc button{width:46px;display:grid;place-items:center}.tlbar .wc button:hover{background:#ffffff1f}.tlbar .wc .cl:hover{background:#c42b1c}
-#tlframe{flex:1;border:0;width:100%;background:#f3f5f9}
+/* the Truthlens app inside the window (lib/tlapp.js); every rule is scoped to .tlapp */
+.tlapp{--ink:#14213a;--ink2:#4d5d75;--ink3:#7b8aa0;--line:#e3e8ef;--bg:#f3f5f9;--card:#fff;--acc:#2659c9;--accbg:#e8effc;--ok:#137a50;--okbg:#e3f5ec;--warn:#a85b00;--warnbg:#fff1de;--bad:#b3261e;--badbg:#fde7e5;--mut:#5a6b85;--mutbg:#eceff4;
+ flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.tlapp a{color:var(--acc)}.tlapp input:focus-visible,.tlapp button:focus-visible,.tlapp a:focus-visible{outline:3px solid #5b9dff;outline-offset:2px}
+.tlapp .tabs{flex:none;display:flex;gap:4px;background:#fff;padding:0 8px;border-bottom:1px solid var(--line)}
+.tlapp .tabs button{display:flex;align-items:center;gap:6px;padding:10px 14px;font-size:13.5px;color:var(--ink3);border-bottom:2px solid transparent}.tlapp .tabs button i{font-style:normal;font-size:14px}
+.tlapp .tabs button.on{color:var(--acc);font-weight:600;border-bottom-color:var(--acc)}
+.tlapp .abody{flex:1;min-height:0;overflow:auto}
+.tlapp .view{padding:14px 14px 28px}
+.tlapp .h1{font-size:20px;font-weight:700;margin:0 0 2px;line-height:1.3}
+.tlapp .sec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:22px 4px 8px}
+.tlapp .note{color:var(--ink3);font-size:12px;margin:8px 4px 0}
+.tlapp .si{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}.tlapp .si.big{width:48px;height:48px;font-size:22px}
+.tlapp .si.ok,.tlapp .pill.ok{background:var(--okbg);color:var(--ok)}.tlapp .si.warn,.tlapp .pill.warn{background:var(--warnbg);color:var(--warn)}
+.tlapp .si.bad,.tlapp .pill.bad{background:var(--badbg);color:var(--bad)}.tlapp .si.mut,.tlapp .pill.mut{background:var(--mutbg);color:var(--mut)}
+.tlapp .pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.tlapp .spin{width:16px;height:16px;border:2.5px solid #c5d3ea;border-top-color:var(--acc);border-radius:50%;animation:r .8s linear infinite;display:inline-block;flex:none}
+.tlapp .group{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tlapp .li{display:flex;gap:12px;align-items:center;padding:12px 14px;width:100%;text-align:left;color:var(--ink)}.tlapp .li+.li{border-top:1px solid var(--line)}
+.tlapp button.li:hover{background:#f6f8fc}.tlapp .li.sel{background:var(--accbg)!important}.tlapp label.li{cursor:pointer}
+.tlapp .li .tx{flex:1;min-width:0;display:block}.tlapp .li .t1{font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.tlapp .li .t1 small{font-weight:400;color:var(--ink3);font-size:12px;flex:none}
+.tlapp .li .t2{color:var(--ink2);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tlapp .li .t3{display:block;color:var(--ink3);font-size:12px;margin-top:2px;font-weight:400}
+.tlapp .flash{animation:fl 1.6s}@keyframes fl{0%,40%{box-shadow:inset 0 0 0 2px #2659c9}}
+.tlapp .chips{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.tlapp .chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:var(--ink2)}
+.tlapp .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tlapp .empty{text-align:center;color:var(--ink2);padding:40px 16px}.tlapp .empty .si{margin:0 auto 10px}
+.tlapp .back{color:var(--acc);font-weight:600;padding:4px 0;margin:-2px 0 8px}
+.tlapp .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:flex-start}
+.tlapp .hero.ok{border-top:4px solid var(--ok)}.tlapp .hero.warn{border-top:4px solid var(--warn)}.tlapp .hero.bad{border-top:4px solid var(--bad)}.tlapp .hero.mut{border-top:4px solid var(--mut)}
+.tlapp .hero p{margin:6px 0 0;font-size:14px;color:var(--ink2)}.tlapp .hero p.h1{margin:0;color:var(--ink);font-size:18px}.tlapp .hero .meta{font-size:12px;color:var(--ink3);margin-top:8px}
+.tlapp .quote{background:var(--card);border:1px solid var(--line);border-left:4px solid #b9c6da;border-radius:12px;padding:12px 14px;font-size:14px}.tlapp .quote .t3{color:var(--ink3);font-size:12px;margin-top:6px}
+.tlapp .sav{width:32px;height:32px;border-radius:9px;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;letter-spacing:-.5px}
+.tlapp .reads{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tlapp .reads span{background:var(--mutbg);color:var(--mut);border-radius:999px;padding:1px 9px;font-size:11.5px}
+.tlapp .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13.5px}.tlapp .btn:disabled{opacity:.55;cursor:default}
+.tlapp .links a{display:flex;justify-content:space-between;padding:12px 14px;text-decoration:none;color:var(--ink)}.tlapp .links a+a{border-top:1px solid var(--line)}.tlapp .links a span{color:var(--ink3)}
+.tlapp .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px;flex-wrap:wrap}.tlapp .foot small{color:var(--ink3)}
+.tlapp .tbtn{color:var(--bad);font-weight:600;padding:4px 0}.tlapp .tbtn:disabled{color:var(--ink3)}
+.tlapp .sw{width:44px;height:26px;border-radius:13px;background:#c3ccd9;transition:background .15s}.tlapp .sw::after{width:20px;height:20px;box-shadow:0 1px 3px #0004}
+.tlapp .sw:checked{background:var(--acc)}.tlapp .sw:checked::after{left:21px}
+.tlapp .chk{width:20px;height:20px;accent-color:var(--acc);flex:none;margin:0}
+.tlapp .appic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none;color:#fff}
+.tlapp .range .t1{display:flex;justify-content:space-between;font-size:14.5px;font-weight:600}.tlapp .range input{width:100%;accent-color:var(--acc);margin:8px 0 0}
+.tlapp .alert{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:13px;margin:0 0 10px}
+.tlapp .about h2{font-size:20px;margin:0 0 10px}.tlapp .about h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:22px 4px 8px}
+.tlapp .about .group .li{align-items:flex-start;font-size:13.5px}.tlapp .about .li p{margin:2px 0 0;color:var(--ink2)}.tlapp .about .lim{color:var(--ink3);font-size:12.5px;margin-top:4px}
+.tlapp .about .num{width:26px;height:26px;border-radius:50%;background:var(--accbg);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.tlapp .two{display:grid;grid-template-columns:minmax(260px,330px) 1fr;height:100%}.tlapp .two>div{overflow:auto;min-height:0}.tlapp .two>.l{border-right:1px solid var(--line);background:#fafbfd}
+.tlapp .two .l .group{border-radius:0;border-width:1px 0;background:none}.tlapp .two .l .view{padding:12px 0}.tlapp .two .l .chips{padding:0 12px}.tlapp .two .l .note{margin:8px 14px}
 </style></head><body>
 <div id="screen">
  <div class="win" id="browser">
-  <div class="chrome" id="chrome"><div class="addr"><span class="nb">←</span><span class="nb">→</span><span class="nb">⟳</span><div class="url"><small>⊙</small><span id="url">facebook-style.example</span></div><span class="nb">☆</span><button class="ext" id="extbtn" title="TruthLens browser connector: passes the text of posts you stop on to the TruthLens tray app">◈</button><button class="nb" id="fsbtn" title="Full screen (Esc to leave)">⛶</button><span class="nb">⋮</span></div></div>
+  <div class="chrome" id="chrome"><div class="addr"><span class="nb">←</span><span class="nb">→</span><span class="nb">⟳</span><div class="url"><small>⊙</small><span id="url">facebook-style.example</span></div><span class="nb">☆</span><button class="ext" id="extbtn" title="Truthlens browser connector: passes the text of posts you stop on to the Truthlens tray app">◈</button><button class="nb" id="fsbtn" title="Full screen (Esc to leave)">⛶</button><span class="nb">⋮</span></div></div>
   <div id="page"></div>
   <div class="etoast" id="etoast" hidden role="status"></div>
  </div>
- <div class="win" id="tlwin" hidden><div class="tlbar" id="tlbar"><b>◈</b>TruthLens<span class="wc"><button id="tlmin" aria-label="Minimise">—</button><button aria-label="Maximise" tabindex="-1">▢</button><button class="cl" id="tlclose" aria-label="Close">✕</button></span></div><iframe id="tlframe" title="TruthLens"></iframe></div>
+ <div class="win" id="tlwin" hidden><div class="tlbar" id="tlbar"><b>◈</b>Truthlens<span class="wc"><button id="tlmin" aria-label="Minimise">—</button><button aria-label="Maximise" tabindex="-1">▢</button><button class="cl" id="tlclose" aria-label="Close">✕</button></span></div><div class="tlapp" id="tlapp"></div></div>
  <div id="toasts" aria-live="polite"></div>
  <div class="edge t" id="edgeT" aria-hidden="true"></div><div class="edge b" id="edgeB" aria-hidden="true"></div>
  <div class="flyout" id="tray" hidden role="menu" aria-label="Hidden icons">
   <button title="Cloud storage (decorative)">☁</button><button title="Security (decorative)">🛡</button><button title="Audio (decorative)">🎧</button><button title="Bluetooth (decorative)">ᛒ</button>
-  <button class="tl" id="traytl" title="TruthLens — reading allowed social sites">◈<span class="dot" hidden></span></button></div>
- <div class="flyout" id="tlmenu" hidden role="dialog" aria-label="TruthLens">
-  <div class="hd"><span class="lg">◈</span><div><b>TruthLens</b><small id="tlstate">Connecting…</small></div></div>
+  <button class="tl" id="traytl" title="Truthlens — reading allowed social sites">◈<span class="dot" hidden></span></button></div>
+ <div class="flyout" id="tlmenu" hidden role="dialog" aria-label="Truthlens">
+  <div class="hd"><span class="lg">◈</span><div><b>Truthlens</b><small id="tlstate">Connecting…</small></div></div>
   <button class="last" id="tllast" hidden></button>
-  <button class="open" id="tlopen">Open TruthLens</button>
+  <button class="open" id="tlopen">Open Truthlens</button>
   <div class="row"><span>Notifications</span><input type="checkbox" class="sw" id="tlnotif" role="switch" aria-label="Notifications"></div>
   <div class="row"><span>Show scenario hints</span><input type="checkbox" class="sw" id="tlhints" role="switch" aria-label="Show scenario hints"></div>
   <div class="row"><span>Websites &amp; settings</span><button id="tlperm" style="color:#9cc3ff">Manage ›</button></div>
-  <p class="note">Settings here are for this computer only; your phone has its own. Room <b id="tlroom"></b> · <span id="tlconn"></span></p>
-  <p class="note">Same room on a phone: <a id="lksoc" target="_blank" rel="noopener">social app</a> · <a id="lkapp" target="_blank" rel="noopener">TruthLens app</a></p>
+  <p class="note">Room <b id="tlroom"></b> · <span id="tlconn"></span></p>
   <form id="roomf"><span class="note" style="margin:0">Room</span><input id="roomin" maxlength="32" aria-label="Room code"><button>Join</button></form>
  </div>
  <div class="taskbar">
   <div class="tb-l"><span>☀ 32°</span></div>
-  <div class="tb-c"><span class="tbi"><span class="launch"></span></span><span class="tbsearch">🔍 Search</span><span class="tbi">📁</span><span class="tbi run act" title="Browser">🌐</span><span class="tbi">💬</span><button class="tbi" id="tbtl" hidden title="TruthLens" style="color:#7fb2ff;font-weight:800">◈</button></div>
+  <div class="tb-c"><span class="tbi"><span class="launch"></span></span><span class="tbsearch">🔍 Search</span><span class="tbi">📁</span><span class="tbi run act" title="Browser">🌐</span><span class="tbi">💬</span><button class="tbi" id="tbtl" hidden title="Truthlens" style="color:#7fb2ff;font-weight:800">◈</button></div>
   <div class="tb-r"><button class="chev" id="chev" aria-label="Show hidden icons" aria-expanded="false">⌃<span class="dot" id="chevdot" hidden></span></button><span class="sys">EN 📶 🔊 🔋</span><span class="clk" id="clk"></span></div>
  </div>
 </div>
@@ -154,14 +202,15 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 import { progress, resultOf } from './lib/logic.js';
 import { room, now, post, connect, pageUrl, param } from './lib/client.js';
 import { posts, reels, stories, signalsOf } from './lib/posts.js';
+import { mountApp } from './lib/tlapp.js';
 import { injectMediaCSS, mediaInner, linkMeta, vidHTML, vidTick, storyViewer, STORY_READ_S, REEL_WATCH, chime, swipeable } from './lib/media.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 injectMediaCSS();
-// ?tl=off: a plain FB-style test site with the built-in TruthLens switched off, for testing a real browser extension.
+// ?tl=off: a plain FB-style test site with the built-in Truthlens switched off, for testing a real browser extension.
 const BARE = param('tl') === 'off';
 if (BARE) document.body.classList.add('bare');
-// The browser shows one site, Facebook-style (Instagram-style is on the phone page).
+// The browser shows one site, Facebook-style.
 let D = null; const cur = 'Facebook'; let view = param('view') === 'reels' ? 'reels' : 'feed';
 let unread = 0, act = null, hover = null, viewer = null;
 // Everything that can be checked: feed posts, reels and stories. a = its element while it is on screen.
@@ -169,7 +218,7 @@ const states = new Map(), inflight = new Set();
 for (const p of posts) states.set(p.id, { p, kind: 'post', a: null, dwell: 0, sig: '' });
 for (const p of reels) states.set(p.id, { p, kind: 'reel', a: null, dwell: 0, sig: '', t: 0, paused: false });
 for (const p of stories) states.set(p.id, { p, kind: 'story', a: null, dwell: 0, sig: '' });
-const log = t => console.debug('[TruthLens desktop] ' + t);
+const log = t => console.debug('[Truthlens desktop] ' + t);
 const recOf = p => D && Object.values(D.recs).find(r => r.ref === 'd:' + p.id);
 const allowed = () => !!(D && D.cfg.apps[cur]), btnOn = () => !!(D && D.cfg.btn);
 const hints = () => document.body.classList.contains('hints');
@@ -178,19 +227,19 @@ const enote = t => { $('etoast').textContent = '◈ ' + t; $('etoast').hidden = 
 
 /* ---------------- server link ---------------- */
 connect('social', {
-  onState(j) { D = j; sync(); },
+  onState(j) { D = j; sync(); app.update(j); },
   onEvent(e) { if (e.type === 'notify') toast(e); else if (e.type === 'log') log(e.text); },
   onStatus(err, j) { $('tlconn').textContent = err ? 'offline — retrying' : j.store === 'memory' ? 'memory store' : 'synced'; },
 }, 'desktop');
 $('tlroom').textContent = room;
-$('lksoc').href = pageUrl('social'); $('lkapp').href = pageUrl('app'); $('roomin').value = room;
+$('roomin').value = room;
 $('roomf').onsubmit = e => { e.preventDefault(); const r = $('roomin').value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32) || 'main'; location.href = pageUrl('desktop', { room: r }); };
 
 /* ---------------- notifications (Windows-style toasts) ---------------- */
 function toast(n) {
   unread++; badge();
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'alert');
-  t.innerHTML = '<div class="th"><span class="lg">◈</span>TruthLens<button class="x" aria-label="Dismiss">✕</button></div><div class="tt"></div><div class="tb"></div><div class="tbtns"><button class="pri" data-v>View details</button><button data-x>Dismiss</button></div>';
+  t.innerHTML = '<div class="th"><span class="lg">◈</span>Truthlens<button class="x" aria-label="Dismiss">✕</button></div><div class="tt"></div><div class="tb"></div><div class="tbtns"><button class="pri" data-v>View details</button><button data-x>Dismiss</button></div>';
   t.querySelector('.tt').textContent = n.title; t.querySelector('.tb').textContent = n.body;
   const kill = () => t.remove();
   t.onclick = e => { if (e.target.closest('[data-x],.x')) return kill(); kill(); openTL(n.rec); };
@@ -202,7 +251,7 @@ function toast(n) {
 let lastRec = null;
 function badge() { $('chevdot').hidden = !unread; $('traytl').querySelector('.dot').hidden = !unread; }
 
-/* ---------------- tray + TruthLens flyout ---------------- */
+/* ---------------- tray + Truthlens flyout ---------------- */
 const closeFly = () => { $('tray').hidden = true; $('tlmenu').hidden = true; $('chev').classList.remove('open'); $('chev').setAttribute('aria-expanded', 'false'); };
 function place(el) { const r = $('chev').getBoundingClientRect(), s = $('screen').getBoundingClientRect(); el.style.right = Math.max(8, s.right - r.right - 10) + 'px'; }
 $('chev').onclick = e => { e.stopPropagation(); const open = $('tray').hidden && $('tlmenu').hidden; closeFly(); if (open) { $('tray').hidden = false; place($('tray')); $('chev').classList.add('open'); $('chev').setAttribute('aria-expanded', 'true'); } };
@@ -212,7 +261,7 @@ document.addEventListener('click', e => { if (!e.target.closest('.flyout,#chev')
 
 /* ---------------- full screen (like F11) ---------------- */
 // Default on. The tabs/address bar and the taskbar slide in when the mouse reaches the top or bottom edge,
-// and the taskbar stays while the tray or the TruthLens menu is open.
+// and the taskbar stays while the tray or the Truthlens menu is open.
 const scr = $('screen');
 const flyOpen = () => !$('tray').hidden || !$('tlmenu').hidden;
 function setFs(on, real) {
@@ -255,17 +304,13 @@ const applyHints = v => { document.body.classList.toggle('hints', v); $('tlhints
 applyHints(hintsOn());
 $('tlhints').onchange = e => { applyHints(e.target.checked); try { localStorage.setItem('tl_hints', e.target.checked ? '1' : '0'); } catch {} };
 
-/* ---------------- TruthLens window (hosts app.html) ---------------- */
-let loaded = false;
-$('tlframe').onload = () => { loaded = true; };
+/* ---------------- Truthlens window (the app itself is lib/tlapp.js) ---------------- */
+const app = mountApp($('tlapp'), { post, now, room, log });
 function openTL(rec, tab) {
   unread = 0; badge();
   if (viewer) viewer.close();
   $('tlwin').hidden = false; $('tbtl').hidden = false; $('tbtl').className = 'tbi run act';
-  const f = $('tlframe');
-  if (!f.src) { const x = {}; x.shell = 'desktop'; if (rec) x.open = rec; if (tab) x.tab = tab; f.src = pageUrl('app', x); return; }
-  const send = () => { if (rec) f.contentWindow.postMessage({ type: 'tl-open', rec }, location.origin); if (tab) f.contentWindow.postMessage({ type: 'tl-tab', tab }, location.origin); };
-  if (loaded) send(); else f.addEventListener('load', send, { once: true });
+  if (rec) app.open(rec); else if (tab) app.tab(tab); else app.render(true);
 }
 $('tlclose').onclick = () => { $('tlwin').hidden = true; $('tbtl').hidden = true; };
 $('tlmin').onclick = () => { $('tlwin').hidden = true; $('tbtl').className = 'tbi run'; };
@@ -275,9 +320,9 @@ $('extbtn').onclick = () => openTL();
 $('tlbar').onpointerdown = e => {
   if (e.target.closest('button')) return;
   const w = $('tlwin'), r = w.getBoundingClientRect(), s = $('screen').getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-  $('tlframe').style.pointerEvents = 'none'; $('tlbar').setPointerCapture(e.pointerId);
+  $('tlbar').setPointerCapture(e.pointerId);
   $('tlbar').onpointermove = m => { w.style.right = 'auto'; w.style.bottom = 'auto'; w.style.left = Math.max(0, Math.min(s.width - 120, m.clientX - s.left - dx)) + 'px'; w.style.top = Math.max(0, Math.min(s.height - 90, m.clientY - s.top - dy)) + 'px'; };
-  $('tlbar').onpointerup = () => { $('tlbar').onpointermove = null; $('tlframe').style.pointerEvents = ''; };
+  $('tlbar').onpointerup = () => { $('tlbar').onpointermove = null; };
 };
 
 /* ---------------- look-alike social sites ---------------- */
@@ -316,12 +361,12 @@ function sync() {
   $('page').classList.toggle('allowed', allowed()); $('page').classList.toggle('btn', btnOn());
   menu(); chkLabels();
 }
-// "✓ Checked" only says the check finished; the result itself (which may be "Not found") is in TruthLens.
+// "✓ Checked" only says the check finished; the result itself (which may be "Not found") is in Truthlens.
 function chkLabels() {
   for (const b of document.querySelectorAll('#page article.post[data-id] .tlchk')) {
     const r = recOf({ id: b.closest('article').dataset.id }), v = r && resultOf(r, now()), ok = !!(v && !v.error);
     const t = ok ? '✓ Checked' : v ? '! Not checked' : r ? '◈ Checking…' : '◈ Check';
-    if (b.textContent !== t) { b.textContent = t; b.classList.toggle('done', ok); b.title = v ? 'Click to see the result in TruthLens' : ''; }
+    if (b.textContent !== t) { b.textContent = t; b.classList.toggle('done', ok); b.title = v ? 'Click to see the result in Truthlens' : ''; }
   }
 }
 
@@ -331,10 +376,10 @@ const setView = (v, at) => { if (viewer) viewer.close(); view = v; sync(); mount
 async function trigger(s, why) {
   if (BARE) return;
   const p = s.p;
-  if (!D) return enote('Still connecting to TruthLens…');
-  if (!allowed()) return enote('TruthLens is not allowed to read ' + cur + '-style in this browser. Allow it in TruthLens → Settings → Websites.');
+  if (!D) return enote('Still connecting to Truthlens…');
+  if (!allowed()) return enote('Truthlens is not allowed to read ' + cur + '-style in this browser. Allow it in Truthlens → Settings → Websites.');
   if (!p.news) { if (!why.startsWith('P2')) enote('No news claim detected in this ' + (s.kind === 'reel' ? 'video' : s.kind) + '.'); return; }
-  if (recOf(p)) { if (!why.startsWith('P2')) enote('Already checked — open TruthLens from the tray to see the result.'); return; }
+  if (recOf(p)) { if (!why.startsWith('P2')) enote('Already checked — open Truthlens from the tray to see the result.'); return; }
   if (inflight.has(p.id)) return;
   inflight.add(p.id);
   try {
@@ -342,11 +387,11 @@ async function trigger(s, why) {
     if (r.refused) enote(r.refused);
     else {
       post('run', { rec: r.rec }).catch(e => log('AI run failed: ' + e.message)); // the AI runs in a second request; the result arrives as a notification
-      log('Sent (' + why + ')'); if (!why.startsWith('P2')) enote('Sent to TruthLens. The result will arrive as a notification.'); }
-  } catch (e) { enote('Could not reach TruthLens: ' + e.message); }
+      log('Sent (' + why + ')'); if (!why.startsWith('P2')) enote('Sent to Truthlens. The result will arrive as a notification.'); }
+  } catch (e) { enote('Could not reach Truthlens: ' + e.message); }
   finally { inflight.delete(p.id); }
 }
-// Results are NOT shown inside the social sites: they arrive only as TruthLens notifications.
+// Results are NOT shown inside the social sites: they arrive only as Truthlens notifications.
 $('page').addEventListener('click', e => {
   const v = e.target.closest('[data-view]'); if (v) return setView(v.dataset.view);
   const rl = e.target.closest('[data-reel]'); if (rl) return setView('reels', rl.dataset.reel);
@@ -370,7 +415,7 @@ function openStory(i) {
       const s = states.get(st.id), sent = !!recOf(st) || inflight.has(st.id);
       if (sent || !allowed()) viewer.chip('');
       else if (!D || !D.cfg.auto) viewer.chip('');
-      else if (!st.news) viewer.chip(hints() ? '◈ TruthLens skipped this on-device: not a news claim — nothing sent' : '');
+      else if (!st.news) viewer.chip(hints() ? '◈ Truthlens skipped this on-device: not a news claim — nothing sent' : '');
       else viewer.chip(hints() ? '◈ Reading the text on this story… ' + Math.min(t, STORY_READ_S).toFixed(1) + ' / ' + STORY_READ_S + ' s' : '');
       if (st.news && t >= STORY_READ_S && allowed() && D && D.cfg.auto && !recOf(st) && !inflight.has(st.id)) trigger(s, 'P2 · Story on screen');
     },
@@ -401,7 +446,7 @@ setInterval(() => {
   const n = focusOf();
   if (n !== act) {
     if (act && act.kind === 'reel' && act.a) vidTick(act.a, act.p, act.t, false);
-    act = n; if (n && !n.p.news) { const r = n.a.querySelector('.tlres'); r.hidden = false; r.className = 'tlres hint'; r.textContent = '◈ TruthLens skipped this on-device: ' + (n.p.ad ? 'sponsored post' : 'not a news claim') + ' — nothing sent'; }
+    act = n; if (n && !n.p.news) { const r = n.a.querySelector('.tlres'); r.hidden = false; r.className = 'tlres hint'; r.textContent = '◈ Truthlens skipped this on-device: ' + (n.p.ad ? 'sponsored post' : 'not a news claim') + ' — nothing sent'; }
   }
   const blocked = document.hidden || !!viewer;
   for (const s of states.values()) {

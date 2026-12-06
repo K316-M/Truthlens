@@ -1,4 +1,4 @@
-// Shared look of post media, short videos ("reels") and stories, used by social.html (phone) and desktop.html.
+// Shared look of post media, short videos ("reels") and stories, used by desktop.html.
 // Everything is drawn with CSS, emoji and text: no real video, images, logos or footage.
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');

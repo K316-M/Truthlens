@@ -1,26 +1,26 @@
-# TruthLens web demo: the API
+# Truthlens web demo: the API
 
-What the pages (`frontend/`) and the back end (`backend/api.js`) send each other. Another back end can replace this one if it follows the same contract.
+What the demo page (`frontend/desktop.html`) and the back end (`backend/api.js`) send each other. Another back end can replace this one if it follows the same contract.
 
-All requests are JSON. Every request includes `room` (1–32 characters: `a-z`, `0-9`, `-`) and `dev` (`"phone"` or `"desktop"`). Errors are returned as `{ "error": "message" }` with an HTTP 4xx/5xx status.
+All requests are JSON. Every request includes `room` (1–32 characters: `a-z`, `0-9`, `-`) and `dev` (`"desktop"` for the demo page; the back end also still accepts `"phone"`, which has its own settings). Errors are returned as `{ "error": "message" }` with an HTTP 4xx/5xx status.
 
 ## Two kinds of work
 
-1. **Room sync.** The phone pages, the computer page and the TruthLens app page share one room. They never talk to each other directly. Each page polls `GET /api/state` every second, and the back end passes results, notifications and "open this result" between them.
+1. **Room sync.** Every browser that opens the same room sees the same checks. The page polls `GET /api/state` every second and gets results and notifications from the back end.
 2. **Checking a post.** The AI part: is it news, what is claimed, and what do the user's 3 sources say? Done by Google Gemini (`backend/ai.js`) against the test news library (`backend/news-library.js`).
 
 ## Endpoints
 
 | Endpoint | Sent by | Request | Effect |
 |---|---|---|---|
-| `GET /api/state?room=&who=&dev=&since=` | every page, every 1 s (5 s when hidden) | `who`: `social` or `app` (marks that page online for 8 s); `since`: server time in ms | Returns the snapshot below |
+| `GET /api/state?room=&who=&dev=&since=` | the page, every 1 s (5 s when hidden) | `who`: `social` (marks the page online for 8 s; `app` is also accepted); `since`: server time in ms | Returns the snapshot below |
 | `GET /api/health` | anyone | – | `{ ok, ai, models, store, library }`: is the AI key set, which models, which store, how many test articles |
-| `POST /api/check` | social and desktop pages | see below | Records the post (`result.rec`) and answers at once |
+| `POST /api/check` | the page | see below | Records the post (`result.rec`) and answers at once |
 | `POST /api/run` | the same page, right after `check` | `{ rec }` | Runs the AI on that record, stores `rec.result`, sends the notification. Safe to call twice |
-| `POST /api/open` | social page | `{ rec }` | Tells the app page in the same room to open that result (`open` event) |
-| `POST /api/settings` | app page | `{ cfg }`: part of one device's settings | Changes only that device's settings. Exactly 3 sources are required |
-| `POST /api/report` | app page | `{ rec }` | Stores a "wrong match" report |
-| `POST /api/reset` | app page | `{}` | Wipes the room. Pages reload when `epoch` changes |
+| `POST /api/open` | not used by the demo page | `{ rec }` | Adds an `open` event for that result to the room |
+| `POST /api/settings` | Truthlens window | `{ cfg }`: part of one device's settings | Changes only that device's settings. Exactly 3 sources are required |
+| `POST /api/report` | Truthlens window | `{ rec }` | Stores a "wrong match" report |
+| `POST /api/reset` | Truthlens window | `{}` | Wipes the room. Pages reload when `epoch` changes |
 
 Every POST answer is the snapshot plus `result` (whatever that operation returns, e.g. `{ rec: id }`, `{ refused: "why" }`, `{ ok: true }`).
 
@@ -44,7 +44,7 @@ Every POST answer is the snapshot plus `result` (whatever that operation returns
 - `media`: `post`, `reel` or `story`. `signals`: which parts were read on the device (names only).
 - `trigger`: starts with `P0` (share), `P1` (◈ Check button) or `P2` (automatic, after reading time).
 - `post_ref`: the post's id. The same post is never checked twice in a room.
-- The back end applies the asking device's settings. When a check is not allowed, it returns `result.refused` with a sentence to show, e.g. "TruthLens is not allowed to read Instagram-style…".
+- The back end applies the asking device's settings. When a check is not allowed, it returns `result.refused` with a sentence to show, e.g. "Truthlens is not allowed to read Instagram-style…".
 
 ### Snapshot (answer of every request)
 

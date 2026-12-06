@@ -53,7 +53,7 @@ export async function handleV1({ method, op, body, ip = '' }, deps = {}) {
     if (!res.sources.some(s => s.state === 'down')) await setex(ck, JSON.stringify(out), CACHE_S);
     return ok({ ...out, cached: false });
   } catch (e) {
-    console.error('[TruthLens v1]', e);
+    console.error('[Truthlens v1]', e);
     return err(500, 'Check failed: ' + e.message);
   }
 }

@@ -39,4 +39,4 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(data);
   } catch { res.writeHead(404); res.end('Not found'); }
-}).listen(PORT, () => console.log(`TruthLens on http://localhost:${PORT}  (storage: ${kind})`));
+}).listen(PORT, () => console.log(`Truthlens on http://localhost:${PORT}  (storage: ${kind})`));

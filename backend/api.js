@@ -59,7 +59,7 @@ const ev = (R, at, type, d) => R.events.push({ id: uid('v'), at, type, ...d });
 /* ---- from the AI's answer to the words the user sees: fixed rules, same vocabulary everywhere ---- */
 const COPY = {
   none: 'No similar report found in your 3 sources. This does NOT mean the claim is false: it may be too new, too local, or simply unreported.',
-  diff: t => 'The event is reported, but details differ' + (t ? ' (' + t + ')' : '') + ' and may still be updating. Each source is shown; TruthLens does not pick a winner.',
+  diff: t => 'The event is reported, but details differ' + (t ? ' (' + t + ')' : '') + ' and may still be updating. Each source is shown; Truthlens does not pick a winner.',
   ok: 'All 3 sources report the same core facts as this post.',
   low: 'Some matches are below your confidence threshold. We do not call this verified: open the articles and compare.',
   found: n => n + ' of your 3 sources report it; the others have nothing on it yet. Missing coverage does not make it false.',
@@ -123,13 +123,13 @@ const ops = {
     const media = has(MEDIA, b.media) ? b.media : 'post';
     const signals = (Array.isArray(b.signals) ? b.signals : []).filter(x => SIGNALS.includes(x)).slice(0, 5);
     return mutate(room, device, (R, now) => {
-      // Each device uses its own settings. On a computer TruthLens works like a browser extension.
+      // Each device uses its own settings. On a computer Truthlens works like a browser extension.
       const cfg = device === 'desktop' ? { ...R.cfg.desktop, path: 'ext' } : R.cfg.phone;
-      if (!cfg.apps[app]) return { refused: 'TruthLens is not allowed to read ' + app + '-style' + (device === 'desktop' ? ' in this browser. Allow it in TruthLens → Settings → Websites.' : '. Allow it in TruthLens → Settings → App permissions.') };
+      if (!cfg.apps[app]) return { refused: 'Truthlens is not allowed to read ' + app + '-style' + (device === 'desktop' ? ' in this browser. Allow it in Truthlens → Settings → Websites.' : '. Allow it in Truthlens → Settings → App permissions.') };
       if (!allowedTrigger(cfg, app, why)) return { refused: 'Automatic checks are off (share-sheet mode). Use Share.' };
-      if (why.startsWith('P2') && !cfg.auto) return { refused: 'Automatic checks are off in TruthLens → Settings.' };
-      if (device === 'phone' && media !== 'post' && !cfg.vid && !why.startsWith('P0')) return { refused: 'Short videos and stories are only checked when you share them (TruthLens → Settings).' };
-      if (device === 'desktop' && !cfg.btn && why === 'P1 · Check button') return { refused: 'The ◈ Check button is turned off in TruthLens → Settings.' };
+      if (why.startsWith('P2') && !cfg.auto) return { refused: 'Automatic checks are off in Truthlens → Settings.' };
+      if (device === 'phone' && media !== 'post' && !cfg.vid && !why.startsWith('P0')) return { refused: 'Short videos and stories are only checked when you share them (Truthlens → Settings).' };
+      if (device === 'desktop' && !cfg.btn && why === 'P1 · Check button') return { refused: 'The ◈ Check button is turned off in Truthlens → Settings.' };
       const dup = Object.values(R.recs).find(r => r.ref === ref);
       if (dup) return { rec: dup.id, already: true };
       const sel = cfg.sel.slice(); // a record keeps the 3 sources and the threshold it was checked with
