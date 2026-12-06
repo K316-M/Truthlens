@@ -83,6 +83,15 @@ Open http://localhost:3000. This serves the pages only. Until a back end is reac
 
 The site is static: `vercel.json` serves `frontend/` with clean URLs and sends `/` to `/desktop`. Framework Preset: **Other**, no build command, no environment variables. API keys belong to the back end, never to this repository.
 
+## Gemini key test (branch `backendtest` only)
+
+This branch adds one test endpoint to check that a Gemini API key works from a back end. Delete the branch when the test is done.
+
+- **On Vercel:** add `GEMINI_API_KEY` under Settings → Environment Variables (environment: Preview), redeploy the `backendtest` preview, then open `/api/gemini-test` on it. `"ok": true` with an `answer` means the key works.
+- **On this computer:** `npm install`, put `GEMINI_API_KEY=...` in a file named `.env` here (never uploaded, see `.gitignore`), then `npm run gemini-test`.
+
+The test sends one invented post to Gemini and never returns or logs the key.
+
 ## Data sources and credits
 
 Everything the demo shows, and where it comes from.

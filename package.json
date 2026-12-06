@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/serve-frontend.js"
+    "dev": "node scripts/serve-frontend.js",
+    "gemini-test": "node --env-file-if-exists=.env scripts/gemini-test.js"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0"
   }
 }
