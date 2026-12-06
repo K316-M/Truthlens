@@ -81,11 +81,11 @@ export function storyViewer(host, list, start, h = {}) {
     $('.av').textContent = s.name[0]; $('.svn').textContent = s.user; $('.svt').textContent = s.time || '';
     const f = $('.svf');
     const pic = s.img ? ' pic' : '';
-    if (s.head && s.claim) { f.className = 'svf ng' + pic; f.style.background = s.bg; f.innerHTML = `${pic ? '' : `<span class="ngi">${s.ico}</span>`}${s.tag ? `<span class="ngt">${esc(s.tag)}</span>` : ''}<b class="ngh">${hl(s.head)}</b>${s.sub ? `<span class="svs">${esc(s.sub)}</span>` : ''}`; }
+    if (s.head && s.news) { f.className = 'svf ng' + pic; f.style.background = s.bg; f.innerHTML = `${pic ? '' : `<span class="ngi">${s.ico}</span>`}${s.tag ? `<span class="ngt">${esc(s.tag)}</span>` : ''}<b class="ngh">${hl(s.head)}</b>${s.sub ? `<span class="svs">${esc(s.sub)}</span>` : ''}`; }
     else { f.className = 'svf plain' + pic; f.style.background = s.bg; f.innerHTML = `${pic ? '' : `<span class="pi">${s.ico}</span>`}<span class="ph">${esc(s.head || '')}</span>`; }
     el.querySelectorAll('.svbars b').forEach((b, k) => b.style.width = k < i ? '100%' : '0');
     $('.svchip').hidden = true;
-    if (h.onCheck) $('.svck').hidden = !s.claim; // ◈ Check only on stories recognised as news
+    if (h.onCheck) $('.svck').hidden = !s.news; // ◈ Check only on stories recognised as news
     h.onShow && h.onShow(s);
   }
   const go = d => { if (i + d < 0) { t = 0; return; } if (i + d >= list.length) return close(); i += d; show(); };

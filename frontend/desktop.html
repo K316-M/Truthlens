@@ -151,7 +151,7 @@ body:not(.hints) .tg,body:not(.hints) .timer,body:not(.hints) .tlres.hint{displa
 </div>
 <script>setTimeout(function(){if(window.__tlReady)return;var d=document.createElement("div");d.setAttribute("role","alert");d.style.cssText="position:fixed;left:24px;right:24px;bottom:70px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 system-ui,sans-serif";d.textContent="The page script did not load. Running locally? Stop the server (Ctrl+C), run npm run dev again, then reload this page.";document.body.appendChild(d)},4000)</script>
 <script type="module">
-import { progress, verdict } from './lib/logic.js';
+import { progress, resultOf } from './lib/logic.js';
 import { room, now, post, connect, pageUrl, param } from './lib/client.js';
 import { posts, reels, stories, signalsOf } from './lib/posts.js';
 import { injectMediaCSS, mediaInner, linkMeta, vidHTML, vidTick, storyViewer, STORY_READ_S, REEL_WATCH, chime, swipeable } from './lib/media.js';
@@ -244,7 +244,7 @@ function menu() {
   $('tlnotif').checked = !D.cfg.muted;
   const r = lastRec && D.recs[lastRec] || Object.values(D.recs).filter(x => x.device === 'desktop').sort((a, b) => b.at - a.at)[0];
   $('tllast').hidden = !r;
-  if (r) { const pr = progress(r, now()), v = pr.state === 'done' ? verdict(r.claim, D.cfg, D.late, r.sel) : null; $('tllast').innerHTML = '<b>' + esc(v ? v.status : 'Checking…') + '</b><small>' + esc(r.text.slice(0, 70)) + '…</small>'; $('tllast').dataset.id = r.id; }
+  if (r) { const pr = progress(r, now()), v = pr.state === 'done' ? resultOf(r, now()) : null; $('tllast').innerHTML = '<b>' + esc(v ? v.status : 'Checking…') + '</b><small>' + esc(r.text.slice(0, 70)) + '…</small>'; $('tllast').dataset.id = r.id; }
 }
 $('tllast').onclick = () => { closeFly(); openTL($('tllast').dataset.id); };
 $('tlopen').onclick = () => { closeFly(); openTL(); };
@@ -285,12 +285,12 @@ const FBL = [['🧑', '你'], ['👫', '好友'], ['🕘', '回忆'], ['🔖', '
 const ADS = [['✈', 'linear-gradient(135deg,#4facfe,#00f2fe)', 'Jalan-Jalan Travel — up to 50% off', 'jalanjalan.example'], ['🛍', 'linear-gradient(135deg,#f6d365,#fda085)', 'KedaiKu 12.12 sale', 'kedaiku.example']];
 const PEOPLE = ['Aina R.', 'Wei Jie', 'Priya K.', 'Daniel T.', 'Mei Ling'];
 const tag = p => '<span class="tg" title="Scenario hint">🛈 ' + esc(p.kind) + '</span>';
-const fbPost = p => { const m = mediaInner(p); return `<article class="post card fbp${p.claim && !BARE ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
+const fbPost = p => { const m = mediaInner(p); return `<article class="post card fbp${p.news && !BARE ? ' news' : ''}" data-id="${p.id}"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>
  <div class="hd"><div class="av">${esc(p.name[0])}</div><div class="nm"><b>${esc(p.name)}</b>${p.ad ? '' : ' · <span class="fl">关注</span>'}<small>${p.ad ? '赞助内容 · 🌐' : (p.ai ? 'AI 内容 · ' : '') + esc(p.time) + ' · 🌐'}</small><small class="timer"></small></div><div class="ac"><span>⋯</span><span>✕</span></div></div>
  <div class="tlres" hidden></div><div class="txt">${esc(p.text)}</div><div class="media${m.cls}" style="background:${p.bg}">${tag(p)}${m.html}</div>${linkMeta(p)}
  <div class="cnt"><span>👍❤️ ${esc(p.lk)}</span><span>${esc(p.cm)} 条评论 · ${esc(p.sh)} 次分享</span></div>
  <div class="acts"><button>👍 赞</button><button>💬 评论</button><button data-act="share">↗ 分享</button></div></article>`; };
-const reelPost = r => `<article class="post reel${r.claim && !BARE ? ' news' : ''}" data-id="${r.id}"><div class="rbox"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>${vidHTML(r)}${tag(r)}<div class="tlres" hidden></div>
+const reelPost = r => `<article class="post reel${r.news && !BARE ? ' news' : ''}" data-id="${r.id}"><div class="rbox"><i class="fill"></i><button class="tlchk" data-check>◈ Check</button>${vidHTML(r)}${tag(r)}<div class="tlres" hidden></div>
  <div class="rhd"><small class="timer"></small><div class="who"><span class="av">${esc(r.name[0])}</span><b>${esc(r.user)}</b><i>关注</i></div><div class="rcap">${esc(r.cap)}</div><div class="aud">♫ 原创音频 · ${esc(r.user)}</div></div></div>
  <div class="racts"><span>♡<small>${esc(r.lk)}</small></span><button aria-label="Comments">💬<small>${esc(r.cm)}</small></button><button data-act="share" aria-label="Share">✈<small>${esc(r.sh)}</small></button><span>⋯</span></div></article>`;
 const fbStories = () => `<div class="stories"><div class="story new"><div class="top">🧑</div><div class="plus">＋</div><div class="lb">创建快拍</div></div>${stories.map((s, i) => `<button class="story" data-story="${i}" style="background:${s.bg}">${s.img ? '' : `<span class="big">${s.ico}</span>`}<span class="ring">${esc(s.name[0])}</span><span class="nm">${esc(s.name)}</span></button>`).join('')}</div>`;
@@ -325,14 +325,16 @@ async function trigger(s, why) {
   const p = s.p;
   if (!D) return enote('Still connecting to TruthLens…');
   if (!allowed()) return enote('TruthLens is not allowed to read ' + cur + '-style in this browser. Allow it in TruthLens → Settings → Websites.');
-  if (!p.claim) { if (!why.startsWith('P2')) enote('No news claim detected in this ' + (s.kind === 'reel' ? 'video' : s.kind) + '.'); return; }
+  if (!p.news) { if (!why.startsWith('P2')) enote('No news claim detected in this ' + (s.kind === 'reel' ? 'video' : s.kind) + '.'); return; }
   if (recOf(p)) { if (!why.startsWith('P2')) enote('Already checked — open TruthLens from the tray to see the result.'); return; }
   if (inflight.has(p.id)) return;
   inflight.add(p.id);
   try {
-    const r = await post('check', { claim_text: p.text, language: p.lang, app: cur, device: 'desktop', post_ref: 'd:' + p.id, media: s.kind, signals: signalsOf(s.kind, p), trigger: why, claim_key: p.claim });
+    const r = await post('check', { claim_text: p.text, language: p.lang, app: cur, device: 'desktop', post_ref: 'd:' + p.id, media: s.kind, signals: signalsOf(s.kind, p), trigger: why });
     if (r.refused) enote(r.refused);
-    else { log('Sent (' + why + ')'); if (!why.startsWith('P2')) enote('Sent to TruthLens. The result will arrive as a notification.'); }
+    else {
+      post('run', { rec: r.rec }).catch(e => log('AI run failed: ' + e.message)); // the AI runs in a second request; the result arrives as a notification
+      log('Sent (' + why + ')'); if (!why.startsWith('P2')) enote('Sent to TruthLens. The result will arrive as a notification.'); }
   } catch (e) { enote('Could not reach TruthLens: ' + e.message); }
   finally { inflight.delete(p.id); }
 }
@@ -360,9 +362,9 @@ function openStory(i) {
       const s = states.get(st.id), sent = !!recOf(st) || inflight.has(st.id);
       if (sent || !allowed()) viewer.chip('');
       else if (!D || !D.cfg.auto) viewer.chip('');
-      else if (!st.claim) viewer.chip(hints() ? '◈ TruthLens skipped this on-device: not a news claim — nothing sent' : '');
+      else if (!st.news) viewer.chip(hints() ? '◈ TruthLens skipped this on-device: not a news claim — nothing sent' : '');
       else viewer.chip(hints() ? '◈ Reading the text on this story… ' + Math.min(t, STORY_READ_S).toFixed(1) + ' / ' + STORY_READ_S + ' s' : '');
-      if (st.claim && t >= STORY_READ_S && allowed() && D && D.cfg.auto && !recOf(st) && !inflight.has(st.id)) trigger(s, 'P2 · Story on screen');
+      if (st.news && t >= STORY_READ_S && allowed() && D && D.cfg.auto && !recOf(st) && !inflight.has(st.id)) trigger(s, 'P2 · Story on screen');
     },
     onShare: st => trigger(states.get(st.id), 'P0 · Share'),
     onCheck: allowed() && btnOn() ? st => trigger(states.get(st.id), 'P1 · Check button') : null,
@@ -391,7 +393,7 @@ setInterval(() => {
   const n = focusOf();
   if (n !== act) {
     if (act && act.kind === 'reel' && act.a) vidTick(act.a, act.p, act.t, false);
-    act = n; if (n && !n.p.claim) { const r = n.a.querySelector('.tlres'); r.hidden = false; r.className = 'tlres hint'; r.textContent = '◈ TruthLens skipped this on-device: ' + (n.p.ad ? 'sponsored post' : 'not a news claim') + ' — nothing sent'; }
+    act = n; if (n && !n.p.news) { const r = n.a.querySelector('.tlres'); r.hidden = false; r.className = 'tlres hint'; r.textContent = '◈ TruthLens skipped this on-device: ' + (n.p.ad ? 'sponsored post' : 'not a news claim') + ' — nothing sent'; }
   }
   const blocked = document.hidden || !!viewer;
   for (const s of states.values()) {
@@ -400,7 +402,7 @@ setInterval(() => {
     const playing = s.kind === 'reel' && !blocked && !s.paused && settled();
     if (s.kind === 'reel') { if (playing) s.t = (s.t + dt) % s.p.dur; vidTick(s.a, s.p, s.t, playing); }
     const done = !!recOf(s.p) || inflight.has(s.p.id);
-    if (blocked || (!document.hasFocus() && window === top) || !settled() || done || !s.p.claim || !D || !allowed() || !D.cfg.auto || (s.kind === 'reel' && !playing)) continue;
+    if (blocked || (!document.hasFocus() && window === top) || !settled() || done || !s.p.news || !D || !allowed() || !D.cfg.auto || (s.kind === 'reel' && !playing)) continue;
     s.dwell += dt; const t = thrS(s);
     s.a.querySelector('.fill').style.width = Math.min(100, s.dwell / t * 100) + '%'; s.a.querySelector('.timer').textContent = (s.kind === 'reel' ? 'Watched ' : 'Reading ') + s.dwell.toFixed(1) + ' / ' + t.toFixed(1) + ' s';
     if (s.dwell >= t) { s.dwell = 0; trigger(s, s.kind === 'reel' ? 'P2 · Watched half the video' : 'P2 · Dwell threshold'); }

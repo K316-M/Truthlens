@@ -132,17 +132,18 @@ async function trigger(s, why) {
   if (!D) { note('Still connecting to TruthLens…'); return; }
   if (!allowedTrigger(cfg(), curApp(), why)) { note(path() === 'share' ? 'Automatic checks are off (share-sheet mode). Use Share.' : 'TruthLens is not allowed to read ' + curApp() + '-style. Allow it in TruthLens → Settings → App permissions.'); return; }
   if (!vidOk(s) && !why.startsWith('P0')) { note('Short videos and stories are only checked when you share them. Change it in TruthLens → Settings.'); return; }
-  if (!p.claim) { log('Skipped non-news on-device · ' + why); if (why.startsWith('P0') || why.startsWith('P1 · Floating')) note('No news claim detected in this ' + (s.kind === 'reel' ? 'video' : s.kind) + '.'); return; }
+  if (!p.news) { log('Skipped non-news on-device · ' + why); if (why.startsWith('P0') || why.startsWith('P1 · Floating')) note('No news claim detected in this ' + (s.kind === 'reel' ? 'video' : s.kind) + '.'); return; }
   if (recOf(p)) { if (!why.startsWith('P2')) note('Already checked — open TruthLens to see the result.'); return; }
   if (inflight.has(p.id)) return;
   inflight.add(p.id);
   try {
     // Only what a real client would send: the extracted claim, its language, what kind of item it came from,
     // which signals were read (names only) and how the check was triggered.
-    // claim_key stands in for the claim the AI would extract (fixtures only).
-    const r = await post('check', { claim_text: p.text, language: p.lang, app: curApp(), post_ref: p.id, media: s.kind, signals: signalsOf(s.kind, p), trigger: why, claim_key: p.claim });
+    const r = await post('check', { claim_text: p.text, language: p.lang, app: curApp(), post_ref: p.id, media: s.kind, signals: signalsOf(s.kind, p), trigger: why });
     if (r.refused) note(r.refused);
-    else { log('Sent to server (' + why + ')'); if (!why.startsWith('P2')) note('◈ Sent to TruthLens. The result will arrive as a notification.'); }
+    else {
+      post('run', { rec: r.rec }).catch(e => log('AI run failed: ' + e.message)); // the AI runs in a second request; the result arrives as a notification
+      log('Sent to server (' + why + ')'); if (!why.startsWith('P2')) note('◈ Sent to TruthLens. The result will arrive as a notification.'); }
   } catch (e) { note('Could not reach TruthLens: ' + e.message); }
   finally { inflight.delete(p.id); }
 }
@@ -161,7 +162,7 @@ function sync() {
 // ◈ Check floats over the app only while the item in focus has been recognised (on the device) as news.
 function fab() {
   const s = viewer ? states.get(viewer.story().id) : focusOf(true).s;
-  $('fab').hidden = !(appOn() && path() !== 'share' && !atHome() && s && s.p.claim && vidOk(s));
+  $('fab').hidden = !(appOn() && path() !== 'share' && !atHome() && s && s.p.news && vidOk(s));
 }
 function fit() { $('sc').style.setProperty('--ph', $('sc').clientHeight + 'px'); }
 function postHTML(p, app) {
@@ -207,10 +208,10 @@ function openStory(i) {
     onTick(st, t) {
       const s = states.get(st.id), sent = !!recOf(st) || inflight.has(st.id);
       if (!appOn() || path() === 'share' || sent) viewer.chip('');
-      else if (!st.claim) viewer.chip(document.body.classList.contains('hints') ? '◈ Skipped on-device: not a news claim — nothing sent' : '');
+      else if (!st.news) viewer.chip(document.body.classList.contains('hints') ? '◈ Skipped on-device: not a news claim — nothing sent' : '');
       else if (!autoFor(s)) viewer.chip('');
       else viewer.chip(document.body.classList.contains('hints') ? '◈ Reading the text on this story… ' + Math.min(t, STORY_READ_S).toFixed(1) + ' / ' + STORY_READ_S + ' s' : '');
-      if (st.claim && t >= STORY_READ_S && autoFor(s) && !recOf(st) && !inflight.has(st.id)) trigger(s, 'P2 · Story on screen');
+      if (st.news && t >= STORY_READ_S && autoFor(s) && !recOf(st) && !inflight.has(st.id)) trigger(s, 'P2 · Story on screen');
     },
     onShare: st => trigger(states.get(st.id), 'P0 · Share'),
     onOpen: id => tapOpen(id),
@@ -232,7 +233,7 @@ setInterval(() => {
   if (n !== act) {
     if (act && act.kind === 'reel' && act.a) vidTick(act.a, act.p, act.t, false);
     act = n; for (const s of states.values()) s.a && s.a.classList.toggle('active', s === n);
-    if (n) { log('Focus → ' + n.p.name); if (!n.p.claim) { const r = n.a.querySelector('.result'); r.hidden = false; r.className = 'result hint'; r.textContent = '◈ Skipped on-device: ' + (n.p.ad ? 'sponsored post' : 'not a news claim') + ' — nothing sent'; } }
+    if (n) { log('Focus → ' + n.p.name); if (!n.p.news) { const r = n.a.querySelector('.result'); r.hidden = false; r.className = 'result hint'; r.textContent = '◈ Skipped on-device: ' + (n.p.ad ? 'sponsored post' : 'not a news claim') + ' — nothing sent'; } }
   }
   const blocked = atHome() || !!viewer || document.hidden;
   for (const s of states.values()) {
@@ -243,7 +244,7 @@ setInterval(() => {
     if (s.kind === 'reel') { if (playing) s.t = (s.t + dt) % s.p.dur; vidTick(s.a, s.p, s.t, playing); }
     const done = !!recOf(s.p) || inflight.has(s.p.id);
     // No dwell while the home screen or a story covers the feed, the tab is hidden, or (outside an iframe) the window isn't focused.
-    if (blocked || (!document.hasFocus() && window === top) || !settled() || done || !s.p.claim || !D || !autoFor(s) || (s.kind === 'reel' && !playing)) continue;
+    if (blocked || (!document.hasFocus() && window === top) || !settled() || done || !s.p.news || !D || !autoFor(s) || (s.kind === 'reel' && !playing)) continue;
     s.dwell += dt; const t = thrS(s); s.a.querySelector('.fill').style.width = Math.min(100, s.dwell / t * 100) + '%';
     s.a.querySelector('.timer').textContent = (s.kind === 'reel' ? 'Watched ' : 'Active dwell ') + s.dwell.toFixed(1) + ' / ' + t.toFixed(1) + ' s';
     if (s.dwell >= t && autoFor(s)) { s.dwell = 0; trigger(s, s.kind === 'reel' ? 'P2 · Watched half the video' : 'P2 · Dwell threshold'); }

@@ -739,7 +739,7 @@
   </div>
   <script>setTimeout(function () { if (window.__tlReady) return; var d = document.createElement("div"); d.setAttribute("role", "alert"); d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;border-radius:10px;font:13px/1.4 system-ui,sans-serif"; d.textContent = "The page script did not load. Running locally? Stop the server (Ctrl+C), run npm run dev again, then reload this page."; document.body.appendChild(d) }, 4000)</script>
   <script type="module">
-    import { SRC, APPS, PATHS, MEDIA, LINKS, C, st1, verdict, progress } from './lib/logic.js';
+    import { SRC, APPS, PATHS, MEDIA, LINKS, progress, resultOf } from './lib/logic.js';
     import { chime, swipeable } from './lib/media.js';
     import { room, now, post, connect, pageUrl, param } from './lib/client.js';
     import { shell } from './lib/shell.js';
@@ -754,7 +754,7 @@
     const log = t => console.debug('[TruthLens app] ' + t);
     // Results from both devices are listed; each is judged with the settings of the device that checked it.
     const cfgOf = r => (D.cfgs && D.cfgs[r.device === 'desktop' ? 'desktop' : 'phone']) || D.cfg;
-    const thrOf = r => cfgOf(r).thr / 100;
+    const thrOf = r => (r.thr || cfgOf(r).thr) / 100; // the threshold the check was run with
     const clock = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const wide = () => DESK && innerWidth >= 640;
 
@@ -789,9 +789,9 @@
     /* ---- status vocabulary: icon + colour + words, never colour alone ---- */
     function look(r) {
       const pr = progress(r, now());
-      if (pr.state !== 'done') return { ic: '<span class="spin"></span>', cls: 'mut', label: pr.n === -2 ? 'Queued' : 'Checking…', pr };
-      const v = verdict(r.claim, cfgOf(r), D.late, r.sel), s = v.status;
-      const m = s.startsWith('Consistent') ? ['✓', 'ok', 'Consistent'] : s.startsWith('Sources') ? ['≠', 'bad', 'Details differ'] : s.startsWith('Not found') ? ['?', 'warn', 'Not found yet'] : s.startsWith('Still') ? ['!', 'warn', 'Still unconfirmed'] : ['~', 'warn', 'Needs a look'];
+      if (pr.state !== 'done') return { ic: '<span class="spin"></span>', cls: 'mut', label: 'Checking…', pr };
+      const v = resultOf(r, now()), s = v.status;
+      const m = s.startsWith('Consistent') ? ['✓', 'ok', 'Consistent'] : s.startsWith('Sources') ? ['≠', 'bad', 'Details differ'] : s.startsWith('Not found') ? ['?', 'warn', 'Not found yet'] : s.startsWith('Could not') ? ['!', 'mut', 'Not checked'] : s.startsWith('No news') ? ['–', 'mut', 'No claim found'] : ['~', 'warn', 'Needs a look'];
       return { ic: m[0], cls: m[1], label: m[2], v, pr };
     }
     const KIND = { post: 'post', reel: '▶ short video', story: '◔ story' };
@@ -812,31 +812,36 @@
     }
 
     /* ---- detail: conclusion first, then evidence ---- */
-    function srcRows(r, n) {
-      return (r.sel || cfgOf(r).sel).map((si, i) => {
-        const f = C[r.claim].f[si] || {}, name = SRC[si].name;
-        if (i >= n) return '<div class="li src">' + sav(si) + '<span class="tx"><span class="t1"><span>' + esc(name) + '</span></span><span class="t3">Checking…</span></span><span class="spin"></span></div>';
-        const s = st1(f, thrOf(r)), sim = f.s != null ? 'Similarity ' + f.s.toFixed(2) : 'No similar headline found';
-        const p = { ok: ['ok', '✓ Reports it'], none: ['mut', '✗ No report'], diff: ['bad', '≠ Reports differently'], low: ['warn', '? Low confidence'] }[s];
-        return '<div class="li src">' + sav(si) + '<span class="tx"><span class="t1"><span>' + esc(name) + '</span></span><span class="t3">' + (f.n ? 'Says: ' + esc(f.n) + ' · ' : '') + sim + '</span></span><span class="pill ' + p[0] + '">' + p[1] + '</span></div>';
+    // One row per chosen source, from the AI's answer stored with the record (v = null while checking).
+    function srcRows(r, v) {
+      return (r.sel || cfgOf(r).sel).map(si => {
+        const name = SRC[si].name, row = (t3, pill) => '<div class="li src">' + sav(si) + '<span class="tx"><span class="t1"><span>' + esc(name) + '</span></span><span class="t3">' + t3 + '</span></span>' + pill + '</div>';
+        if (!v) return row('Checking…', '<span class="spin"></span>');
+        if (v.error) return row('Not compared', '<span class="pill mut">– Not checked</span>');
+        const s = (v.sources || []).find(x => x.src === si) || { state: 'none' };
+        const p = { ok: ['ok', '✓ Reports it'], none: ['mut', '✗ No report'], diff: ['bad', '≠ Reports differently'], low: ['warn', '? Low confidence'] }[s.state] || ['mut', '✗ No report'];
+        const t3 = s.state === 'none' ? 'No article about this found' : (s.says ? 'Says: ' + esc(s.says) + ' · ' : '') + 'AI confidence ' + (+s.similarity).toFixed(2) + (s.title && s.title !== s.says ? '<br>Article: “' + esc(s.title) + '”' : '');
+        return row(t3, '<span class="pill ' + p[0] + '">' + p[1] + '</span>');
       }).join('');
     }
     function detailHTML(r) {
-      const k = r.claim, c = C[k], l = look(r), done = l.pr.state === 'done';
+      const l = look(r), done = l.pr.state === 'done', v = done ? l.v : null;
       let h = '<div class="view">' + (wide() ? '' : '<button class="back" data-back>‹ Alerts</button>');
       h += '<div class="hero ' + l.cls + (ui.flash === r.id ? ' flash' : '') + '"><span class="si big ' + l.cls + '" aria-hidden="true">' + l.ic + '</span><div><p class="h1">' + (done ? esc(l.v.status) : 'Checking your 3 sources…') + '</p><p>'
-        + (done ? esc(l.v.text) : l.pr.n === -2 ? 'Queued — TruthLens checks one post at a time.' : l.pr.n === -1 ? 'On-device: news ✓ · claim extracted.' : 'Comparing with source ' + Math.min(3, l.pr.n + 1) + ' of 3.') + '</p>'
+        + (done ? esc(l.v.text) : 'The AI is reading the post and comparing it with what your 3 sources report.') + '</p>'
         + '<div class="meta">' + where(r) + ' · ' + clock(r.at) + ' · ' + (done ? 'comparison, not a verdict' : 'started by ' + esc(r.trigger.replace(/^P\d · /, '').toLowerCase())) + '</div></div></div>';
       const kind = MEDIA[r.media] || 'post', reads = (r.sent && r.sent.read_from) || [];
       h += '<p class="sec">' + (kind === 'post' ? 'The post' : 'The claim in this ' + kind) + '</p><div class="quote">“' + esc(r.text) + '”<div class="t3">Language: ' + esc(r.lang) + ' · seen on ' + where(r) + '</div>'
         + (reads.length ? '<div class="reads" title="Read on the device; only the extracted claim was sent">' + reads.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' : '') + '</div>';
       if (kind !== 'post') h += '<p class="note">' + (r.media === 'reel' ? 'TruthLens turned what is said and written in the video into one sentence on the device. The video itself was not sent.' : 'Stories disappear after a few seconds, so TruthLens read the text on screen and sent you the result as a notification.') + '</p>';
-      h += '<p class="sec">What your 3 sources say</p><div class="group">' + srcRows(r, done ? 3 : Math.max(0, l.pr.n)) + '</div>';
-      if (c.type && done && l.v.status.startsWith('Sources')) h += '<p class="note">Difference: ' + esc(c.type) + '. Each source is shown — TruthLens does not pick a winner.</p>';
+      if (v && v.claim) h += '<p class="note">Claim the AI compared: “' + esc(v.claim) + '”</p>';
+      h += '<p class="sec">What your 3 sources say</p><div class="group">' + srcRows(r, v) + '</div>';
+      if (v && v.diff_type) h += '<p class="note">Difference: ' + esc(v.diff_type) + '. Each source is shown — TruthLens does not pick a winner.</p>';
+      if (v && !v.error) h += '<p class="note">Compared with the demo’s test news library (invented articles), not with live news.</p>';
       // Re-checking later is a planned feature: described here, not simulated.
       if (done && l.v.status.startsWith('Not found')) h += '<p class="sec">Re-check later · planned</p><p class="note">In the full version, TruthLens will check this claim again later (for example after 30 minutes, 2 hours and the next morning) and notify you only if one of your sources reports it.</p>';
-      if (done && /^(Not found|Still)/.test(l.v.status)) h += '<p class="sec">Check it yourself</p><div class="group links">' + LINKS.map(x => '<a href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + x[0] + '<span>↗</span></a>').join('') + '</div>';
-      h += '<div class="foot">' + (r.reported ? '<button class="tbtn" disabled>Reported ✓</button>' : '<button class="tbtn" data-rep="' + r.id + '">Report wrong match</button>') + '<small>Checked on the ' + (r.device === 'desktop' ? 'computer' : 'phone') + ' · threshold ' + thrOf(r).toFixed(2) + '</small></div>';
+      if (done && /^(Not found|Could not)/.test(l.v.status)) h += '<p class="sec">Check it yourself</p><div class="group links">' + LINKS.map(x => '<a href="' + x[1] + '" target="_blank" rel="noopener noreferrer">' + x[0] + '<span>↗</span></a>').join('') + '</div>';
+      h += '<div class="foot">' + (r.reported ? '<button class="tbtn" disabled>Reported ✓</button>' : '<button class="tbtn" data-rep="' + r.id + '">Report wrong match</button>') + '<small>Checked on the ' + (r.device === 'desktop' ? 'computer' : 'phone') + ' · threshold ' + thrOf(r).toFixed(2) + (v && v.model ? ' · ' + esc(v.model) : '') + '</small></div>';
       return h + '</div>';
     }
 
@@ -879,7 +884,7 @@
 <div class="li"><div><b>Fact-check data</b><p>Google Fact Check Tools API (ClaimReview), subject to Google terms and quotas; Sebenarnya.my — link-out only unless permitted.</p></div></div>
 <div class="li"><div><b>Official portals</b><p>Ministries, Bernama: link-out references for checking it yourself.</p></div></div>
 <div class="li"><div><b>Evaluation set</b><p>Small labelled EN/MS/ZH claim set built by the team — not built yet.</p></div></div>
-<div class="li"><div><b>This demo</b><p>The posts, pages, events and outlet names are invented. Photos are stock photos from Unsplash (Unsplash License). Checks are done by the TruthLens back end with the Google Gemini API. Full list of sources and photographers: <a href="https://github.com/K316-M/Truthlens#data-sources-and-credits" target="_blank" rel="noopener">Data sources and credits</a>.</p></div></div></div>
+<div class="li"><div><b>This demo</b><p>The posts, pages, events and outlet names are invented. Photos are stock photos from Unsplash (Unsplash License). Checks are done in real time by the TruthLens back end with the Google Gemini API, which compares each post with a public test news library of invented articles (backend/news-library.js), not with live news. Full list of sources and photographers: <a href="https://github.com/K316-M/Truthlens#data-sources-and-credits" target="_blank" rel="noopener">Data sources and credits</a>.</p></div></div></div>
 <h3>Key limitations</h3><div class="group"><div class="li"><div><p>Coverage gaps (new or local news ≠ false) · possible outlet bias · matching errors · seconds-to-minutes latency · video and stories need on-device OCR and speech-to-text (simulated here) · platform terms and OS permissions limit background access (iOS: share sheet only; computer: browser extension) · legal review needed for publisher partnerships and wording.</p></div></div></div></div>`;
 
     /* ---- render: only when something visible changed, keeping scroll positions ---- */
@@ -890,7 +895,7 @@
       document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t));
       if (ui.detail && !D.recs[ui.detail]) ui.detail = null;
       const n = now(), recs = Object.values(D.recs);
-      const s = JSON.stringify([t, ui.detail, ui.msg, ui.flash, ui.filter, ui.sel, wide(), D.cfgs, D.late, recs.map(r => [r.id, progress(r, n).n, r.reported])]);
+      const s = JSON.stringify([t, ui.detail, ui.msg, ui.flash, ui.filter, ui.sel, wide(), D.cfgs, recs.map(r => [r.id, progress(r, n).state, r.reported])]);
       if (!force && s === sig) return;
       const a = document.activeElement;
       if (!force && b.contains(a) && a.type === 'range') return; // don't yank a slider mid-drag

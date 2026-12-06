@@ -2,18 +2,21 @@
 
 TruthLens works behind Facebook and Instagram. When you stop on a post that looks like news, it compares the post with what 3 news outlets of your choice report and sends you a notification. It compares; it does not judge. “Not found” never means “false”.
 
-This repository is the **web front end**: a simulated computer and phone with a Facebook-style and an Instagram-style site, plus the TruthLens app. Live at https://truthlens-vert-seven.vercel.app
+This repository is the **clickable demo**: a simulated computer and phone with a Facebook-style and an Instagram-style site, the TruthLens app, and the back end that checks posts with **real AI** (Google Gemini) in real time. Live at https://truthlens-vert-seven.vercel.app
 
-## How it is split
+## How it works
 
 | Part | Where | What it does |
 |---|---|---|
-| Front end | this repository, `frontend/` | Shows the computer, the phone and TruthLens. Reads the post on the device and sends it to the back end. Never decides a result itself. |
-| Back end | a separate service (AI) | Decides whether a post is news, compares it with the user's 3 outlets in real time, and passes results between the pages of one room. |
+| Front end | `frontend/` | Shows the computer, the phone and TruthLens. On the device it decides which posts look like news (simulated filter) and sends only those. It never decides a result. |
+| Back end | `backend/`, served by `api/[op].js` on Vercel | Passes results, settings and notifications between the pages of one room, and runs each check with the AI. |
+| AI | `backend/ai.js` | Sends Gemini the post and the recent articles of the user's 3 chosen outlets. Gemini answers in a fixed JSON shape: is it news, the claim, and for each outlet the matching article, `same` / `different` / `related` / `none`, its confidence and what the article says. |
+| Status words | `judge()` in `backend/api.js` | Fixed rules turn that answer into one of the status phrases (below the user's confidence threshold a match is only “possible”). The model never writes the verdict words itself. |
+| Test news library | `backend/news-library.js` | Invented articles from the 8 parody outlets. The posts are invented too, so they are compared with this library, not with live news. |
 
-The address of the back end is set in one place: `frontend/lib/config.js` (`API_BASE`). `''` means the same site as the pages (`/api/...`).
+A check takes two requests: `/api/check` records the post at once, and `/api/run` (sent right after by the same page) runs the AI and stores the result, which then arrives as a notification. If the AI cannot answer (no key, quota used up, error), the result says “Could not check right now” and claims nothing about the post.
 
-What the front end expects from a back end (endpoints, request and answer JSON) is described in [`API.md`](API.md).
+The endpoints and JSON shapes are in [`API.md`](API.md).
 
 ## Folders
 
@@ -22,9 +25,11 @@ What the front end expects from a back end (endpoints, request and answer JSON) 
 | `frontend/desktop.html` | Computer: a browser showing the Facebook-style site, with TruthLens in the taskbar |
 | `frontend/social.html` | Phone: Instagram-style and Facebook-style apps |
 | `frontend/app.html` | Phone: the TruthLens app (also opened as a window on the computer) |
-| `frontend/lib/` | Shared page code: `client.js` (talks to the back end), `config.js` (back-end address), posts, styles |
+| `frontend/lib/` | Shared page code: `client.js` (talks to the back end), `config.js` (back-end address, `''` = same site), posts, styles |
 | `frontend/img/` | Stock photos used in the posts (see [Data sources and credits](#data-sources-and-credits)) |
-| `scripts/serve-frontend.js` | Small local server for `frontend/` (static files only) |
+| `backend/` | `api.js` (all API logic and status rules), `ai.js` (Gemini), `news-library.js` (test news), `store.js` (Upstash Redis, or memory locally), `dev-server.js` (local server) |
+| `api/[op].js` | Vercel's entry point, which only forwards to `backend/api.js` |
+| `scripts/gemini-test.js` | Checks the AI from the command line (`npm run gemini-test`) |
 
 The pages never talk to each other directly: every check, setting and notification goes through the back end, so a check done on the computer also appears in the phone's TruthLens app.
 
@@ -71,26 +76,21 @@ The page scrolls inside `#page`, not the window. Reels and stories open inside t
 
 ## Run locally
 
-Requires Node.js 18 or later. No packages to install.
+Requires Node.js 22 or later.
 
-```
-npm run dev
-```
+1. `npm install`
+2. Get a Gemini API key at https://aistudio.google.com (Get API key). Put it in a file named `.env` in this folder: `GEMINI_API_KEY=your-key`. The file is never uploaded (`.gitignore`). Do not put the key anywhere else.
+3. `npm run gemini-test` checks the key and the AI with one invented post.
+4. `npm run dev`, then open http://localhost:3000. Without a database, rooms are kept in memory. To test with a phone on the same Wi-Fi, open `http://<computer IP>:3000/social?room=x`.
 
-Open http://localhost:3000. This serves the pages only. Until a back end is reachable at `API_BASE`, the feeds still show, but TruthLens cannot connect and no check can run. To test with a phone on the same Wi-Fi, open `http://<computer IP>:3000/social?room=x`.
+Without a key the pages still work, but every check ends with “Could not check right now”.
 
 ## Deploy (Vercel)
 
-The site is static: `vercel.json` serves `frontend/` with clean URLs and sends `/` to `/desktop`. Framework Preset: **Other**, no build command, no environment variables. API keys belong to the back end, never to this repository.
-
-## Gemini key test (branch `backendtest` only)
-
-This branch adds one test endpoint to check that a Gemini API key works from a back end. Delete the branch when the test is done.
-
-- **On Vercel:** add `GEMINI_API_KEY` under Settings → Environment Variables (environment: Preview), redeploy the `backendtest` preview, then open `/api/gemini-test` on it. `"ok": true` with an `answer` means the key works.
-- **On this computer:** `npm install`, put `GEMINI_API_KEY=...` in a file named `.env` here (never uploaded, see `.gitignore`), then `npm run gemini-test`.
-
-The test sends one invented post to Gemini and never returns or logs the key.
+1. Import the repository into Vercel (Framework Preset: **Other**, no build command). `vercel.json` serves `frontend/` and runs `api/` as functions in Singapore.
+2. **Settings → Environment Variables:** add `GEMINI_API_KEY`. Optional: `TL_DAILY_CAP` (AI checks per day for everyone, default 300), `GEMINI_MODELS` (default `gemini-3.5-flash-lite,gemini-3.8-flash`; the second is used when the first is over its quota).
+3. **Storage → Upstash for Redis** → connect it to the project. Without it, the pages cannot see each other on Vercel.
+4. Redeploy. `/api/health` should show `"ai": true` and `"store": "redis"`.
 
 ## Data sources and credits
 
@@ -98,7 +98,8 @@ Everything the demo shows, and where it comes from.
 
 | What | Source | Licence / status |
 |---|---|---|
-| Checking posts (AI) | A separate TruthLens back end that calls the Google Gemini API | Google's API terms. On the free tier, Google may use what it receives to improve its products, so the demo uses invented posts only |
+| Checking posts (AI) | The TruthLens back end (`backend/ai.js`) calls the Google Gemini API in real time | Google's API terms. On the free tier, Google may use what it receives to improve its products, so the demo uses invented posts only |
+| News the posts are compared with | Test news library written for this demo (`backend/news-library.js`) | Invented articles. Not published by any outlet |
 | Posts, pages, people, events, numbers | Written for this demo (`frontend/lib/posts.js`) | Invented. Not real news |
 | News outlets that TruthLens compares with | Parody names (`SRC` in `frontend/lib/logic.js`), e.g. The Comet, Bernasi, 光滑日报 Smooth Daily | Fictional. No real outlet's content is used |
 | “Check it yourself” links | Ministry of Finance (mof.gov.my), Bernama (bernama.com), Sebenarnya.my | Links only. Nothing is copied from these sites |
@@ -127,3 +128,6 @@ The photos are stock photos. The posts that use them, and the events in those po
 - Updates arrive by polling about once a second.
 - There are no accounts: anyone with the link and room code can see that room. Do not enter personal data.
 - On the phone, reading text in videos and stories (OCR, speech-to-text) is simulated.
+- Which posts look like news is decided by a simulated on-device filter (`news:1` in `frontend/lib/posts.js`); only those are sent. The AI then checks again whether the post is news.
+- The AI's confidence is its own judgement, not a measurement. Its answers can vary a little between runs.
+- Posts are compared with the test news library only, not with live news.

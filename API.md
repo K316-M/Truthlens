@@ -1,24 +1,22 @@
-# TruthLens web demo: the backend contract
+# TruthLens web demo: the API
 
-This is what the web pages (`frontend/`) expect from a backend. Use it to check whether another backend can replace the old one.
-
-The old backend that implemented this was removed from this repository (commit 09735ed; the code is still in commit 4eed1a8, folders `backend/` and `api/`). Its check results were **prepared answers** (`frontend/lib/logic.js`, object `C`), not AI. A real backend should produce the result itself (see "The result of a check" below).
+What the pages (`frontend/`) and the back end (`backend/api.js`) send each other. Another back end can replace this one if it follows the same contract.
 
 All requests are JSON. Every request includes `room` (1–32 characters: `a-z`, `0-9`, `-`) and `dev` (`"phone"` or `"desktop"`). Errors are returned as `{ "error": "message" }` with an HTTP 4xx/5xx status.
 
 ## Two kinds of work
 
-1. **Room sync.** The phone pages, the computer page and the TruthLens app page share one room. They never talk to each other directly. Each page polls `GET /api/state` every second, and the backend passes results, notifications and "open this result" between them.
-2. **Checking a post.** This is the AI part: is it news, what is claimed, and what do the user's 3 sources say?
-
-A backend that only does part 2 can still be used. The room-sync part would then stay as a small separate service, or be re-added.
+1. **Room sync.** The phone pages, the computer page and the TruthLens app page share one room. They never talk to each other directly. Each page polls `GET /api/state` every second, and the back end passes results, notifications and "open this result" between them.
+2. **Checking a post.** The AI part: is it news, what is claimed, and what do the user's 3 sources say? Done by Google Gemini (`backend/ai.js`) against the test news library (`backend/news-library.js`).
 
 ## Endpoints
 
 | Endpoint | Sent by | Request | Effect |
 |---|---|---|---|
 | `GET /api/state?room=&who=&dev=&since=` | every page, every 1 s (5 s when hidden) | `who`: `social` or `app` (marks that page online for 8 s); `since`: server time in ms | Returns the snapshot below |
-| `POST /api/check` | social and desktop pages | see below | Starts a check (one at a time per room) and returns the snapshot |
+| `GET /api/health` | anyone | – | `{ ok, ai, models, store, library }`: is the AI key set, which models, which store, how many test articles |
+| `POST /api/check` | social and desktop pages | see below | Records the post (`result.rec`) and answers at once |
+| `POST /api/run` | the same page, right after `check` | `{ rec }` | Runs the AI on that record, stores `rec.result`, sends the notification. Safe to call twice |
 | `POST /api/open` | social page | `{ rec }` | Tells the app page in the same room to open that result (`open` event) |
 | `POST /api/settings` | app page | `{ cfg }`: part of one device's settings | Changes only that device's settings. Exactly 3 sources are required |
 | `POST /api/report` | app page | `{ rec }` | Stores a "wrong match" report |
@@ -38,16 +36,15 @@ Every POST answer is the snapshot plus `result` (whatever that operation returns
   "media": "post",
   "signals": ["post text", "image text (on-device OCR)"],
   "trigger": "P1 · Check button",
-  "post_ref": "fire",
-  "claim_key": "fire"
+  "post_ref": "d:fire"
 }
 ```
 
+- `claim_text`: the post's text (for videos and stories: the one sentence made on the device). This is all the AI gets about the post.
 - `media`: `post`, `reel` or `story`. `signals`: which parts were read on the device (names only).
 - `trigger`: starts with `P0` (share), `P1` (◈ Check button) or `P2` (automatic, after reading time).
 - `post_ref`: the post's id. The same post is never checked twice in a room.
-- `claim_key`: **the old backend used this to look up the prepared answer. A real AI backend must ignore it** and work from `claim_text` (and, if wanted, the image text).
-- The backend applies the asking device's settings. When a check is not allowed, it returns `result.refused` with a sentence to show, e.g. "TruthLens is not allowed to read Instagram-style…".
+- The back end applies the asking device's settings. When a check is not allowed, it returns `result.refused` with a sentence to show, e.g. "TruthLens is not allowed to read Instagram-style…".
 
 ### Snapshot (answer of every request)
 
@@ -55,68 +52,73 @@ Every POST answer is the snapshot plus `result` (whatever that operation returns
 {
   "now": 1796483713888,
   "store": "redis",
+  "ai": true,
   "epoch": "e…",
   "dev": "desktop",
   "cfg":  { "apps": {"Instagram":1,"Facebook":1}, "path":"ext", "auto":1, "btn":1, "speed":300, "thr":80, "sel":[1,3,6], "muted":0 },
   "cfgs": { "phone": { … }, "desktop": { … } },
   "recs": { "r…": { record } },
-  "late": {},
   "online": { "app": true, "social": false },
   "events": [ { "id":"v…", "at": 1796…, "type":"notify", "dev":"desktop", "rec":"r…", "title":"◈ Sources disagree on details", "body":"…" } ]
 }
 ```
 
-- `late`: used only by the old prepared answers. A real back end can send `{}` or leave it out.
 - `cfg.sel` holds 3 indexes into the source list (`SRC` in `frontend/lib/logic.js`). `cfg.thr` is the match threshold × 100.
 - `events`: only those with `since < at <= now`, for this `dev` (or with no `dev`). Types: `notify` (show a notification), `open` (app page: open `rec`), `log` (console only). Each event `id` is unique; pages drop repeats.
-- A result notification is stored with `at` = the time the check finishes, so it is handed out only once it is due.
 
 ### Record
 
 ```json
 {
-  "id": "r…", "ref": "fire", "claim": "fire", "app": "Facebook", "device": "desktop", "media": "post",
+  "id": "r…", "ref": "d:fire", "app": "Facebook", "device": "desktop", "media": "post",
   "lang": "en", "text": "Factory fire at…", "trigger": "P1 · Check button",
-  "at": 1796…, "startAt": 1796…, "doneAt": 1796…, "sel": [1,3,6],
-  "cached": false, "reported": 0,
-  "sent": { "claim_text": "…", "language": "en", "media": "post", "read_from": ["post text"], "trigger": "…", "app": "Facebook", "device": "desktop", "post_ref": "fire", "sources": ["The Comet","MalaysiaNanti","光滑日报 Smooth Daily"] }
+  "at": 1796…, "startAt": 1796…, "doneAt": 1796…, "sel": [1,3,6], "thr": 80, "reported": 0,
+  "sent": { "claim_text": "…", "language": "en", "media": "post", "read_from": ["post text"], "trigger": "…", "app": "Facebook", "device": "desktop", "post_ref": "d:fire", "sources": ["The Comet","MalaysiaNanti","光滑日报 Smooth Daily"] },
+  "result": { … }
 }
 ```
 
-The pages show progress from `startAt` / `doneAt` against the server clock (`now`): queued → reading → source 1, 2, 3 → done.
+`doneAt` is `null` while the AI is working. A record keeps the 3 sources (`sel`) and the threshold (`thr`) it was checked with. If no result arrives within 2 minutes, the pages show the check as failed.
 
-## The result of a check (what a real AI backend should add)
-
-The old pages **work out the result themselves** from `claim` + the prepared answers. With a real AI, the backend should store the result in the record, and the pages will show it unchanged:
+## The result of a check
 
 ```json
 "result": {
   "status": "Sources disagree on details",
   "tone": "warn",
-  "text": "Difference type: figure (injury count). The event is reported, but details differ…",
+  "text": "The event is reported, but details differ (figure (injury count)) and may still be updating…",
+  "claim": "A factory fire in Shah Alam injured 12 people.",
   "diff_type": "figure (injury count)",
+  "model": "gemini-3.5-flash-lite",
   "sources": [
-    { "src": 1, "state": "diff", "says": "2 injured, 10 treated for smoke", "similarity": 0.90 },
-    { "src": 3, "state": "diff", "says": "2 injured", "similarity": 0.88 },
-    { "src": 6, "state": "ok",   "says": "12人受伤", "similarity": 0.90 }
+    { "src": 1, "state": "diff", "says": "2 injured, 10 treated for smoke", "similarity": 0.9, "title": "Shah Alam factory fire: 2 injured, 10 treated for smoke", "difference": "injury count: 2 vs 12" },
+    { "src": 3, "state": "diff", "says": "Two workers were taken to hospital", "similarity": 0.88, "title": "Two hurt as fire breaks out at Shah Alam factory", "difference": "injury count" },
+    { "src": 6, "state": "ok",   "says": "12人受伤", "similarity": 0.9, "title": "莎阿南工厂失火 12人受伤", "difference": "" }
   ]
 }
 ```
 
 - `src`: index in the source list; one entry per selected source, in the order of `sel`.
-- `state`: `ok` (reports the same), `diff` (reports it differently), `low` (possible match below the threshold), `none` (no report found).
-- `status` must be one of these. Never say "true", "false" or "fake":
+- `similarity`: the AI's confidence (0–1) that the article is about the same event.
+- `state`, decided by fixed rules (`judge()` in `backend/api.js`) from the AI's answer:
+  - `ok`: the AI says "same", with confidence at or above the threshold, and points to a real article of that outlet.
+  - `diff`: the same, but the AI says a key detail differs.
+  - `low`: "related", or confidence below the threshold, or the article it points to is not from that outlet.
+  - `none`: no article about the event.
+- `status` is one of these. It never says "true", "false" or "fake":
 
 | status | when |
 |---|---|
 | `Consistent across 3 sources` | all 3 `ok` |
 | `Sources disagree on details` | any `diff` |
+| `Possible match — please review` | any `low` (and no `diff`) |
 | `Found in N of 3 sources` | some `ok`, the rest `none` |
-| `Possible match — please review` | any `low` |
-| `Not found in any of the 3 sources yet` | all `none` (text must say this does not mean false) |
+| `Not found in any of the 3 sources yet` | all `none` (the text says this does not mean false) |
+| `No news claim found` | the AI found no news claim in the post |
+| `Could not check right now` | no AI key, quota used up, or an error (`error: true`, `sources: []`). Nothing was compared |
 
 - The notification (`notify` event) uses `title: "◈ " + status` and a body of at most 140 characters.
 
 ## Test news library
 
-The posts in the demo are invented, so a real AI compared with real news would mostly answer "not found". For the demo, the plan is a public test library: for each of the 8 outlets in `SRC`, a list of articles (title, short summary, date). The AI compares each post with that library in real time. Can your backend take such a library, either as a file it loads or as articles sent with each check?
+The posts in the demo are invented, so comparing them with real news would mostly give "not found". Each check therefore sends Gemini the post plus the articles of the user's 3 outlets from `backend/news-library.js`: invented articles (title, short summary, time) for the 8 parody outlets, including stories that no post is about. The AI is never told which post an article goes with.
